@@ -332,6 +332,7 @@ config ROCKCHIP_RK3506
 	select BOARD_LATE_INIT
 	select DM_REGULATOR_FIXED
 	select DM_RESET
+	imply ARM_SMCCC if SPL_OPTEE_IMAGE
 	imply BOOTSTD_FULL
 	imply DM_RNG
 	imply ENV_RELOC_GD_ENV_ADDR
@@ -353,6 +354,7 @@ config ROCKCHIP_RK3506
 	imply SPL_FIT_SIGNATURE
 	imply SPL_LOAD_FIT
 	imply SPL_OF_CONTROL
+	imply SPL_OPTEE_IMAGE if SPL_FIT
 	imply SPL_PINCTRL
 	imply SPL_RAM
 	imply SPL_REGMAP
@@ -360,6 +362,7 @@ config ROCKCHIP_RK3506
 	imply SPL_SYSCON
 	imply SYS_ARCH_TIMER
 	imply SYSRESET
+	imply SYSRESET_PSCI if SPL_OPTEE_IMAGE
 	help
 	  The Rockchip RK3506 is a ARM-based SoC with a tri-core Cortex-A7.
 
@@ -680,6 +683,7 @@ config ROCKCHIP_STIMER_BASE
 
 config ROCKCHIP_SPL_RESERVE_IRAM
 	hex "Size of IRAM reserved in SPL"
+	default 0x40000 if ROCKCHIP_RK3506 && SPL_OPTEE_IMAGE
 	default 0x0
 	depends on SPL
 	help

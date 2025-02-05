@@ -52,6 +52,7 @@
 			compatible = "arm,cortex-a7";
 			reg = <0xf00>;
 			clocks = <&cru ARMCLK>;
+			enable-method = "psci";
 		};
 
 		cpu1: cpu@f01 {
@@ -59,6 +60,7 @@
 			compatible = "arm,cortex-a7";
 			reg = <0xf01>;
 			clocks = <&cru ARMCLK>;
+			enable-method = "psci";
 		};
 
 		cpu2: cpu@f02 {
@@ -66,6 +68,7 @@
 			compatible = "arm,cortex-a7";
 			reg = <0xf02>;
 			clocks = <&cru ARMCLK>;
+			enable-method = "psci";
 		};
 	};
 
@@ -140,6 +143,11 @@
 			     <GIC_SPI 122 IRQ_TYPE_LEVEL_HIGH>,
 			     <GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH>;
 		interrupt-affinity = <&cpu0>, <&cpu1>, <&cpu2>;
+	};
+
+	psci {
+		compatible = "arm,psci-1.0", "arm,psci-0.2";
+		method = "smc";
 	};
 
 	timer {
