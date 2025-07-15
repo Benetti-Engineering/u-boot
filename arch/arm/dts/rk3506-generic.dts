@@ -20,6 +20,11 @@
 	};
 };
 
+&saradc {
+	vdd-microvolts = <1800000>;
+	status = "okay";
+};
+
 &sdmmc {
 	cap-mmc-highspeed;
 	cap-sd-highspeed;

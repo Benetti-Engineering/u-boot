@@ -30,6 +30,11 @@
 	status = "okay";
 };
 
+&saradc {
+	vdd-microvolts = <1800000>;
+	status = "okay";
+};
+
 &sdmmc {
 	bus-width = <4>;
 	cap-sd-highspeed;

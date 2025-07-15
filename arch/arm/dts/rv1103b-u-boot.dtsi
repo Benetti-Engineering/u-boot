@@ -29,6 +29,18 @@
 			compatible = "rockchip,rv1103b-otp";
 			reg = <0x20820000 0x4000>;
 		};
+
+		saradc: adc@209a0000 {
+			compatible = "rockchip,rv1103b-saradc";
+			reg = <0x209a0000 0x200>;
+			clocks = <&cru CLK_SARADC>, <&cru PCLK_SARADC>;
+			clock-names = "saradc", "apb_pclk";
+			interrupts = <GIC_SPI 17 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&cru SRST_P_SARADC>;
+			reset-names = "saradc-apb";
+			#io-channel-cells = <1>;
+			status = "disabled";
+		};
 	};
 };
 

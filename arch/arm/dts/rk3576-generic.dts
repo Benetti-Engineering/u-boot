@@ -22,6 +22,11 @@
 	};
 };
 
+&saradc {
+	vdd-microvolts = <1800000>;
+	status = "okay";
+};
+
 &sdhci {
 	bus-width = <8>;
 	cap-mmc-highspeed;
