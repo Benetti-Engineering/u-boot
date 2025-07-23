@@ -115,6 +115,7 @@ List of mainline supported Rockchip boards:
      - Generic RK3528 (generic-rk3528)
      - HINLINK H28K (hinlink-h28k-rk3528)
      - Radxa E20C (radxa-e20c-rk3528)
+     - Radxa E24C (radxa-e24c-rk3528)
      - Radxa ROCK 2A/2F (rock-2-rk3528)
 
 * rk3566
