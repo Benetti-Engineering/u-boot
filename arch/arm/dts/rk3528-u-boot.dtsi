@@ -6,6 +6,7 @@
 	aliases {
 		mmc0 = &sdhci;
 		mmc1 = &sdmmc;
+		spi2 = &sfc;
 	};
 
 	chosen {
@@ -45,6 +46,16 @@
 };
 
 &emmc_strb {
+	bootph-pre-ram;
+	bootph-some-ram;
+};
+
+&fspi_csn0 {
+	bootph-pre-ram;
+	bootph-some-ram;
+};
+
+&fspi_pins {
 	bootph-pre-ram;
 	bootph-some-ram;
 };
@@ -108,6 +119,11 @@
 &sdmmc_det {
 	bootph-pre-ram;
 	bootph-some-ram;
+};
+
+&sfc {
+	bootph-some-ram;
+	u-boot,spl-sfc-no-dma;
 };
 
 &uart0 {
