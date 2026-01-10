@@ -52,3 +52,10 @@ M:	Niu Zhihong <zhihong@nzhnb.com>
 S:	Maintained
 F:	configs/orangepi-5-ultra-rk3588_defconfig
 F:	arch/arm/dts/rk3588-orangepi-5-ultra*
+
+RADXA-E52C-RK3582
+M:	FUKAUMI Naoki <naoki@radxa.com>
+R:	Jonas Karlman <jonas@kwiboo.se>
+S:	Maintained
+N:	rk3582-radxa-e52c
+F:	configs/radxa-e52c-rk3582_defconfig
