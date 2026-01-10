@@ -178,6 +178,7 @@ List of mainline supported Rockchip boards:
      - Khadas Edge2 (khadas-edge2-rk3588s)
      - MNT Reform2 (mnt-reform2-rk3588)
      - Pine64 QuartzPro64 (quartzpro64-rk3588)
+     - Radxa E52C (radxa-e52c-rk3582)
      - Radxa ROCK 5 ITX (rock-5-itx-rk3588)
      - Radxa ROCK 5A (rock5a-rk3588s)
      - Radxa ROCK 5B/5B+/5T (rock5b-rk3588)

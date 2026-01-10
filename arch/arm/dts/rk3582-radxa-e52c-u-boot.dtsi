@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2026 Radxa Computer (Shenzhen) Co., Ltd.
+ */
+
+#include "rk3588s-u-boot.dtsi"
+
+/ {
+	leds-0 {
+		led-1 {
+			default-state = "on";
+			gpios = <&gpio4 RK_PB2 GPIO_ACTIVE_LOW>;
+		};
+
+		led-2 {
+			default-state = "on";
+			gpios = <&gpio4 RK_PB4 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+&sdhci {
+	mmc-hs200-1_8v;
+};
