@@ -1,0 +1,357 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include <dt-bindings/pinctrl/rockchip.h>
+#include <arm64/rockchip/rockchip-pinconf.dtsi>
+
+&pinctrl {
+	/omit-if-no-ref/
+	pcfg_pull_up_drv_level_2_75: pcfg-pull-up-drv-level-2-75 {
+		bias-pull-up;
+		drive-strength = <0x0f>;
+	};
+
+	/omit-if-no-ref/
+	pcfg_pull_none_drv_level_3_75: pcfg-pull-none-drv-level-3-75 {
+		bias-disable;
+		drive-strength = <0x1f>;
+	};
+
+	/omit-if-no-ref/
+	pcfg_pull_none_drv_level_5_00: pcfg-pull-none-drv-level-5-00 {
+		bias-disable;
+		drive-strength = <0x3c>;
+	};
+
+	emmc {
+		/omit-if-no-ref/
+		emmc_bus8: emmc-bus8 {
+			rockchip,pins =
+				/* emmc_d0 */
+				<1 RK_PA0 1 &pcfg_pull_none>,
+				/* emmc_d1 */
+				<1 RK_PA1 1 &pcfg_pull_none>,
+				/* emmc_d2 */
+				<1 RK_PA2 1 &pcfg_pull_none>,
+				/* emmc_d3 */
+				<1 RK_PA3 1 &pcfg_pull_none>,
+				/* emmc_d4 */
+				<1 RK_PA4 1 &pcfg_pull_none>,
+				/* emmc_d5 */
+				<1 RK_PA5 1 &pcfg_pull_none>,
+				/* emmc_d6 */
+				<1 RK_PA6 1 &pcfg_pull_none>,
+				/* emmc_d7 */
+				<1 RK_PA7 1 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		emmc_clk: emmc-clk {
+			rockchip,pins =
+				/* emmc_clk */
+				<1 RK_PB3 1 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		emmc_cmd: emmc-cmd {
+			rockchip,pins =
+				/* emmc_cmd */
+				<1 RK_PB1 1 &pcfg_pull_none>;
+		};
+	};
+
+	eth {
+		/omit-if-no-ref/
+		ethm0_miim: ethm0-miim {
+			rockchip,pins =
+				/* eth_mdc_m0 */
+				<6 RK_PC0 2 &pcfg_pull_none_drv_level_3_75>,
+				/* eth_mdio_m0 */
+				<6 RK_PB7 2 &pcfg_pull_none_drv_level_3_75>;
+		};
+
+		/omit-if-no-ref/
+		ethm0_mclk: ethm0-mclk {
+			rockchip,pins =
+				/* eth_mclk_m0 */
+				<6 RK_PB4 2 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		ethm0_rx_bus2: ethm0-rx-bus2 {
+			rockchip,pins =
+				/* eth_rxctl_m0 */
+				<6 RK_PB5 2 &pcfg_pull_none>,
+				/* eth_rxd0_m0 */
+				<6 RK_PB2 2 &pcfg_pull_none>,
+				/* eth_rxd1_m0 */
+				<6 RK_PB3 2 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		ethm0_tx_bus2: ethm0-tx-bus2 {
+			rockchip,pins =
+				/* eth_txctl_m0 */
+				<6 RK_PB1 2 &pcfg_pull_none>,
+				/* eth_txd0_m0 */
+				<6 RK_PA7 2 &pcfg_pull_none_drv_level_3_75>,
+				/* eth_txd1_m0 */
+				<6 RK_PB0 2 &pcfg_pull_none_drv_level_3_75>;
+		};
+
+		/omit-if-no-ref/
+		ethm0_rgmii_clk: ethm0-rgmii-clk {
+			rockchip,pins =
+				/* eth_rxclk_m0 */
+				<6 RK_PC3 2 &pcfg_pull_none>,
+				/* eth_txclk_m0 */
+				<6 RK_PC2 2 &pcfg_pull_none_drv_level_3_75>;
+		};
+
+		/omit-if-no-ref/
+		ethm0_rgmii_bus: ethm0-rgmii-bus {
+			rockchip,pins =
+				/* eth_rxd2_m0 */
+				<6 RK_PA3 2 &pcfg_pull_none>,
+				/* eth_rxd3_m0 */
+				<6 RK_PA4 2 &pcfg_pull_none>,
+				/* eth_txd2_m0 */
+				<6 RK_PA5 2 &pcfg_pull_none_drv_level_3_75>,
+				/* eth_txd3_m0 */
+				<6 RK_PA6 2 &pcfg_pull_none_drv_level_3_75>;
+		};
+
+		/omit-if-no-ref/
+		ethm0_ppsclk: ethm0-ppsclk {
+			rockchip,pins =
+				/* eth_ppsclk_m0 */
+				<6 RK_PA2 2 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		ethm0_ppstrig: ethm0-ppstrig {
+			rockchip,pins =
+				/* eth_ppstrig_m0 */
+				<6 RK_PA0 2 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		ethm1_miim: ethm1-miim {
+			rockchip,pins =
+				/* eth_mdc_m1 */
+				<5 RK_PB6 2 &pcfg_pull_none_drv_level_5_00>,
+				/* eth_mdio_m1 */
+				<5 RK_PB5 2 &pcfg_pull_none_drv_level_5_00>;
+		};
+
+		/omit-if-no-ref/
+		ethm1_mclk: ethm1-mclk {
+			rockchip,pins =
+				/* eth_mclk_m1 */
+				<5 RK_PB3 2 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		ethm1_rx_bus2: ethm1-rx-bus2 {
+			rockchip,pins =
+				/* eth_rxctl_m1 */
+				<5 RK_PB0 2 &pcfg_pull_none>,
+				/* eth_rxd0_m1 */
+				<5 RK_PB1 2 &pcfg_pull_none>,
+				/* eth_rxd1_m1 */
+				<5 RK_PB2 2 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		ethm1_tx_bus2: ethm1-tx-bus2 {
+			rockchip,pins =
+				/* eth_txctl_m1 */
+				<5 RK_PC2 2 &pcfg_pull_none>,
+				/* eth_txd0_m1 */
+				<5 RK_PB7 2 &pcfg_pull_none_drv_level_5_00>,
+				/* eth_txd1_m1 */
+				<5 RK_PC0 2 &pcfg_pull_none_drv_level_5_00>;
+		};
+
+		/omit-if-no-ref/
+		ethm1_rgmii_clk: ethm1-rgmii-clk {
+			rockchip,pins =
+				/* eth_rxclk_m1 */
+				<5 RK_PC7 2 &pcfg_pull_none>,
+				/* eth_txclk_m1 */
+				<5 RK_PC6 2 &pcfg_pull_none_drv_level_5_00>;
+		};
+
+		/omit-if-no-ref/
+		ethm1_rgmii_bus: ethm1-rgmii-bus {
+			rockchip,pins =
+				/* eth_rxd2_m1 */
+				<5 RK_PC3 2 &pcfg_pull_none>,
+				/* eth_rxd3_m1 */
+				<5 RK_PC4 2 &pcfg_pull_none>,
+				/* eth_txd2_m1 */
+				<5 RK_PC5 2 &pcfg_pull_none_drv_level_5_00>,
+				/* eth_txd3_m1 */
+				<5 RK_PA0 2 &pcfg_pull_none_drv_level_5_00>;
+		};
+
+		/omit-if-no-ref/
+		ethm1_ppsclk: ethm1-ppsclk {
+			rockchip,pins =
+				/* eth_ppsclk_m1 */
+				<5 RK_PA2 2 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		ethm1_ppstrig: ethm1-ppstrig {
+			rockchip,pins =
+				/* eth_ppstrig_m1 */
+				<5 RK_PD1 3 &pcfg_pull_none>;
+		};
+	};
+
+	eth_clk_25m {
+		/omit-if-no-ref/
+		eth_clk_25mm0_out: eth-clk-25mm0-out {
+			rockchip,pins =
+				/* eth_clk_25m_out_m0 */
+				<6 RK_PC1 2 &pcfg_pull_none_drv_level_3_75>;
+		};
+
+		/omit-if-no-ref/
+		eth_clk_25mm1_out: eth-clk-25mm1-out {
+			rockchip,pins =
+				/* eth_clk_25m_out_m1 */
+				<5 RK_PC1 2 &pcfg_pull_none_drv_level_5_00>;
+		};
+	};
+
+	fephy {
+		/omit-if-no-ref/
+		fephy_led_m0: fephy-led-m0 {
+			rockchip,pins =
+				/* fephy_ledlink_m0 */
+				<3 RK_PB4 6 &pcfg_pull_none>,
+				/* fephy_ledspd_m0 */
+				<3 RK_PB5 6 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		fephy_led_m1: fephy-led-m1 {
+			rockchip,pins =
+				/* fephy_ledlink_m1 */
+				<5 RK_PD4 1 &pcfg_pull_none>,
+				/* fephy_ledspd_m1 */
+				<5 RK_PD5 1 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		fephy_led_m2: fephy-led-m2 {
+			rockchip,pins =
+				/* fephy_ledlink_m2 */
+				<6 RK_PC2 3 &pcfg_pull_none>,
+				/* fephy_ledspd_m2 */
+				<6 RK_PC3 3 &pcfg_pull_none>;
+		};
+	};
+
+	fspi0 {
+		/omit-if-no-ref/
+		fspi0_bus4: fspi0-bus4 {
+			rockchip,pins =
+				/* fspi0_d0 */
+				<1 RK_PB4 1 &pcfg_pull_none>,
+				/* fspi0_d1 */
+				<1 RK_PB5 1 &pcfg_pull_none>,
+				/* fspi0_d2 */
+				<1 RK_PB2 1 &pcfg_pull_none>,
+				/* fspi0_d3 */
+				<1 RK_PB6 1 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		fspi0_clk: fspi0-clk {
+			rockchip,pins =
+				/* fspi0_clk */
+				<1 RK_PB7 1 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		fspi0_csn0: fspi0-csn0 {
+			rockchip,pins =
+				/* fspi0_csn0 */
+				<1 RK_PB0 1 &pcfg_pull_none>;
+		};
+
+		/omit-if-no-ref/
+		fspi0_csn1: fspi0-csn1 {
+			rockchip,pins =
+				/* fspi0_csn1 */
+				<1 RK_PA5 2 &pcfg_pull_none>;
+		};
+	};
+
+	sdmmc0 {
+		/omit-if-no-ref/
+		sdmmc0_bus4: sdmmc0-bus4 {
+			rockchip,pins =
+				/* sdmmc0_d0 */
+				<2 RK_PA0 1 &pcfg_pull_up_drv_level_2_75>,
+				/* sdmmc0_d1 */
+				<2 RK_PA1 1 &pcfg_pull_up_drv_level_2_75>,
+				/* sdmmc0_d2 */
+				<2 RK_PA2 1 &pcfg_pull_up_drv_level_2_75>,
+				/* sdmmc0_d3 */
+				<2 RK_PA3 1 &pcfg_pull_up_drv_level_2_75>;
+		};
+
+		/omit-if-no-ref/
+		sdmmc0_cmd: sdmmc0-cmd {
+			rockchip,pins =
+				/* sdmmc0_cmd */
+				<2 RK_PA5 1 &pcfg_pull_up_drv_level_2_75>;
+		};
+
+		/omit-if-no-ref/
+		sdmmc0_clk: sdmmc0-clk {
+			rockchip,pins =
+				/* sdmmc0_clk */
+				<2 RK_PA4 1 &pcfg_pull_up_drv_level_2_75>;
+		};
+
+		/omit-if-no-ref/
+		sdmmc0_detn: sdmmc0-detn {
+			rockchip,pins =
+				/* sdmmc0_detn */
+				<0 RK_PA5 1 &pcfg_pull_up>;
+		};
+	};
+
+	uart0 {
+		/omit-if-no-ref/
+		uart0m0_xfer: uart0m0-xfer {
+			rockchip,pins =
+				/* uart0_rx_m0 */
+				<2 RK_PA0 2 &pcfg_pull_up>,
+				/* uart0_tx_m0 */
+				<2 RK_PA1 2 &pcfg_pull_up>;
+		};
+
+		/omit-if-no-ref/
+		uart0m1_xfer: uart0m1-xfer {
+			rockchip,pins =
+				/* uart0_rx_m1 */
+				<5 RK_PD7 1 &pcfg_pull_up>,
+				/* uart0_tx_m1 */
+				<5 RK_PD6 1 &pcfg_pull_up>;
+		};
+
+		/omit-if-no-ref/
+		uart0m2_xfer: uart0m2-xfer {
+			rockchip,pins =
+				/* uart0_rx_m2 */
+				<0 RK_PB4 1 &pcfg_pull_up>,
+				/* uart0_tx_m2 */
+				<0 RK_PB3 1 &pcfg_pull_up>;
+		};
+	};
+};
