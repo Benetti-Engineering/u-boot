@@ -415,6 +415,10 @@ static const struct udevice_id rockchip_otp_ids[] = {
 		.data = (ulong)&rk3588_data,
 	},
 	{
+		.compatible = "rockchip,rv1103b-otp",
+		.data = (ulong)&rk3568_data,
+	},
+	{
 		.compatible = "rockchip,rv1106-otp",
 		.data = (ulong)&rk3568_data,
 	},
