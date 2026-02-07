@@ -70,6 +70,7 @@ struct rockchip_saradc_data {
 	int				num_bits;
 	int				num_channels;
 	unsigned long			clk_rate;
+	unsigned int			das_soc_data;
 	int (*channel_data)(struct udevice *dev, int channel, unsigned int *data);
 	int (*start_channel)(struct udevice *dev, int channel);
 	int (*stop)(struct udevice *dev);
@@ -173,7 +174,10 @@ int rockchip_saradc_start_channel_v2(struct udevice *dev, int channel)
 	if (priv->reset)
 		rockchip_saradc_reset_controller(priv->reset);
 
-	writel(0xc, &priv->regs.v2->t_das_soc);
+	if (priv->data->das_soc_data)
+		writel(priv->data->das_soc_data, &priv->regs.v2->t_das_soc);
+	else
+		writel(0xc, &priv->regs.v2->t_das_soc);
 	writel(0x20, &priv->regs.v2->t_pd_soc);
 
 	/* Acknowledge any previous interrupt */
@@ -371,6 +375,15 @@ static const struct rockchip_saradc_data rv1106_saradc_data = {
 	.start_channel = rockchip_saradc_start_channel_v2,
 };
 
+static const struct rockchip_saradc_data rv1126b_saradc_data = {
+	.num_bits = 13,
+	.num_channels = 8,
+	.clk_rate = 24000000,
+	.das_soc_data = 0x14,
+	.channel_data = rockchip_saradc_channel_data_v2,
+	.start_channel = rockchip_saradc_start_channel_v2,
+};
+
 static const struct udevice_id rockchip_saradc_ids[] = {
 	{ .compatible = "rockchip,saradc",
 	  .data = (ulong)&saradc_data },
@@ -386,6 +399,8 @@ static const struct udevice_id rockchip_saradc_ids[] = {
 	  .data = (ulong)&rk3588_saradc_data },
 	{ .compatible = "rockchip,rv1106-saradc",
 	  .data = (ulong)&rv1106_saradc_data },
+	{ .compatible = "rockchip,rv1126b-saradc",
+	  .data = (ulong)&rv1126b_saradc_data },
 	{ }
 };
 
