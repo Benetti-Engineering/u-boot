@@ -572,6 +572,22 @@ static const struct rockchip_usb2phy_cfg rv1106_phy_cfgs[] = {
 	{ /* sentinel */ }
 };
 
+static const struct rockchip_usb2phy_cfg rv1126b_phy_cfgs[] = {
+	{
+		.reg		= 0x21400000,
+		.clkout_ctl	= { 0x0028, 3, 3, 1, 0 },
+		.port_cfgs	= {
+			[USB2PHY_PORT_OTG] = {
+				.phy_sus	= { 0x0020, 1, 0, 2, 1 },
+			},
+			[USB2PHY_PORT_HOST] = {
+				.phy_sus	= { 0x001c, 1, 0, 2, 1 },
+			}
+		},
+	},
+	{ /* sentinel */ }
+};
+
 static const struct udevice_id rockchip_usb2phy_ids[] = {
 	{
 		.compatible = "rockchip,rk3308-usb2phy",
@@ -612,6 +628,10 @@ static const struct udevice_id rockchip_usb2phy_ids[] = {
 	{
 		.compatible = "rockchip,rv1106-usb2phy",
 		.data = (ulong)&rv1106_phy_cfgs,
+	},
+	{
+		.compatible = "rockchip,rv1126b-usb2phy",
+		.data = (ulong)&rv1126b_phy_cfgs,
 	},
 	{ /* sentinel */ }
 };
