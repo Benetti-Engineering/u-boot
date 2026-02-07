@@ -1,0 +1,5 @@
+GENERIC-RV1103B
+M:	Jonas Karlman <jonas@kwiboo.se>
+S:	Maintained
+N:	rv1103b-generic
+F:	configs/generic-rv1103b_defconfig

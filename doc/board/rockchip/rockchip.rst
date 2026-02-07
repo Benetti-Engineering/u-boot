@@ -198,6 +198,9 @@ List of mainline supported Rockchip boards:
      - Yanyi Tech CoolPi CM5 EVB (coolpi-cm5-evb-rk3588)
      - Yanyi Tech CoolPi CM5 GenBook (coolpi-cm5-genbook-rk3588)
 
+* rv1103b
+     - Generic RV1103B/RV1106B (generic-rv1103b)
+
 * rv1106
      - Generic RV1106/RV1103 (generic-rv1106)
      - Luckfox Pico (luckfox-pico-rv1103)
@@ -363,6 +366,14 @@ To build rk3588 boards:
         export ROCKCHIP_TPL=../rkbin/bin/rk35/rk3588_ddr_lp4_2112MHz_lp5_2736MHz_v1.09.bin
         make evb-rk3588_defconfig
         make CROSS_COMPILE=aarch64-linux-gnu-
+
+To build rv1103b/rv1106b boards:
+
+.. code-block:: bash
+
+        export ROCKCHIP_TPL=../rkbin/bin/rv11/rv1103b_ddr_864MHz_v1.08.bin
+        make generic-rv1103b_defconfig
+        make CROSS_COMPILE=arm-linux-gnueabihf-
 
 To build rv1106/rv1103 boards:
 
