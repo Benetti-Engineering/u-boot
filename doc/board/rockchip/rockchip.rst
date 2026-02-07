@@ -198,6 +198,9 @@ List of mainline supported Rockchip boards:
      - Yanyi Tech CoolPi CM5 EVB (coolpi-cm5-evb-rk3588)
      - Yanyi Tech CoolPi CM5 GenBook (coolpi-cm5-genbook-rk3588)
 
+* rv1106
+     - Generic RV1106/RV1103 (generic-rv1106)
+
 * rv1108
      - Rockchip Evb-rv1108 (evb-rv1108)
      - Elgin-R1 (elgin-rv1108)
@@ -356,6 +359,14 @@ To build rk3588 boards:
         export ROCKCHIP_TPL=../rkbin/bin/rk35/rk3588_ddr_lp4_2112MHz_lp5_2736MHz_v1.09.bin
         make evb-rk3588_defconfig
         make CROSS_COMPILE=aarch64-linux-gnu-
+
+To build rv1106/rv1103 boards:
+
+.. code-block:: bash
+
+        export ROCKCHIP_TPL=../rkbin/bin/rv11/rv1106_ddr_ddr2_528MHz_ddr3_924MHz_v1.20.bin
+        make generic-rv1106_defconfig
+        make CROSS_COMPILE=arm-linux-gnueabihf-
 
 Flashing
 --------
