@@ -1,0 +1,15 @@
+if ROCKCHIP_RV1106
+
+config ROCKCHIP_BOOT_MODE_REG
+	default 0xff020200
+
+config ROCKCHIP_STIMER_BASE
+	default 0xff590020
+
+config SYS_SOC
+	default "rv1106"
+
+config SYS_CONFIG_NAME
+	default "rv1106_common"
+
+endif
