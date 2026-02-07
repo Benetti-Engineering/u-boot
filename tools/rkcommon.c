@@ -157,6 +157,7 @@ static struct spl_info spl_infos[] = {
 	{ "rv1106", "110C", 0x40000 - 0x1000, false, RK_HEADER_V2 },
 	{ "rv1108", "RK11", 0x1800, false, RK_HEADER_V1 },
 	{ "rv1126", "110B", 0x10000 - 0x1000, false, RK_HEADER_V1 },
+	{ "rv1126b", "110F", 0x10000 - 0x1000, false, RK_HEADER_V2 },
 };
 
 /**
