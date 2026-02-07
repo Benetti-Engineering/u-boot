@@ -210,6 +210,9 @@ List of mainline supported Rockchip boards:
      - Edgeble Neural Compute Module 2 SoM - Neu2/Neu2k (neu2-io-r1126)
      - Itead Sonoff iHost (sonoff-ihost-rv1126)
 
+* rv1126b
+     - Generic RV1126B (generic-rv1126b)
+
 Building
 --------
 
@@ -368,6 +371,15 @@ To build rv1106/rv1103 boards:
         export ROCKCHIP_TPL=../rkbin/bin/rv11/rv1106_ddr_ddr2_528MHz_ddr3_924MHz_v1.20.bin
         make generic-rv1106_defconfig
         make CROSS_COMPILE=arm-linux-gnueabihf-
+
+To build rv1126b boards:
+
+.. code-block:: bash
+
+        export BL31=../rkbin/bin/rv11/rv1126b_bl31_v1.14.elf
+        export ROCKCHIP_TPL=../rkbin/bin/rv11/rv1126b_ddr_1332MHz_v1.10.bin
+        make generic-rv1106_defconfig
+        make CROSS_COMPILE=aarch64-linux-gnu-
 
 Flashing
 --------

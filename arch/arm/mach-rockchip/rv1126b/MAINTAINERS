@@ -1,0 +1,5 @@
+GENERIC-RV1126B
+M:	Jonas Karlman <jonas@kwiboo.se>
+S:	Maintained
+N:	rv1126b-generic
+F:	configs/generic-rv1126b_defconfig
