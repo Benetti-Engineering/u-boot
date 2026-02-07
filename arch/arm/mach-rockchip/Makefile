@@ -49,6 +49,7 @@ obj-$(CONFIG_ROCKCHIP_RK3588) += rk3588/
 obj-$(CONFIG_ROCKCHIP_RV1106) += rv1106/
 obj-$(CONFIG_ROCKCHIP_RV1108) += rv1108/
 obj-$(CONFIG_ROCKCHIP_RV1126) += rv1126/
+obj-$(CONFIG_ROCKCHIP_RV1126B) += rv1126b/
 
 # Add SPL/TPL objects to the main build
 obj-$(CONFIG_SPL_BUILD) += $(obj-spl-y)
