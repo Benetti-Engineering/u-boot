@@ -25,7 +25,7 @@ __weak void tpl_board_init(void);
 void board_init_f(ulong dummy)
 {
 	struct udevice *dev;
-	int ret;
+	int ret = 0;
 
 	/*
 	 * Debug UART can be used from here if required:
@@ -41,7 +41,8 @@ void board_init_f(ulong dummy)
 	/* Init secure timer */
 	rockchip_stimer_init();
 
-	ret = spl_early_init();
+	if (CONFIG_IS_ENABLED(FRAMEWORK))
+		ret = spl_early_init();
 	if (ret) {
 		debug("spl_early_init() failed: %d\n", ret);
 		hang();
@@ -61,6 +62,9 @@ void board_init_f(ulong dummy)
 		if (!CONFIG_IS_ENABLED(SILENT_CONSOLE))
 			puts("DRAM init failed\n");
 	}
+
+	if (!CONFIG_IS_ENABLED(FRAMEWORK))
+		back_to_bootrom(BROM_BOOT_NEXTSTAGE);
 }
 
 int board_return_to_bootrom(struct spl_image_info *spl_image,
