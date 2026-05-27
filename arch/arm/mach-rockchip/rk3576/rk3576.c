@@ -9,6 +9,7 @@
 #include <misc.h>
 #include <asm/armv8/mmu.h>
 #include <asm/arch-rockchip/bootrom.h>
+#include <asm/arch-rockchip/cru_rk3576.h>
 #include <asm/io.h>
 #include <linux/hw_bitfield.h>
 
@@ -21,6 +22,14 @@
 #define GPIO0_IOC_BASE		0x26040000
 #define GPIO0B_PULL_L		0x0024
 #define GPIO0B_IE_L		0x002C
+
+#define PMU1_IOC_BASE		0x26042000
+#define GPIO0D_IOMUX_SEL_H	0x0010
+#define GPIO0D5_SEL_MASK	GENMASK(7, 4)
+#define GPIO0D4_SEL_MASK	GENMASK(3, 0)
+#define GPIO0D_PULL		0x0030
+#define GPIO0D5_PULL_MASK	GENMASK(11, 10)
+#define GPIO0D4_PULL_MASK	GENMASK(9, 8)
 
 #define TOP_IOC_BASE		0x26044000
 #define IOC_MISC_CON		0x00F0
@@ -99,6 +108,21 @@ struct mm_region *mem_map = rk3576_mem_map;
 
 void board_debug_uart_init(void)
 {
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
+
+	/* sclk_uart0_sel=osc sclk_uart0_div=0 */
+	writel(FIELD_PREP_WM16(CLK_UART_SEL_MASK, 3) |
+	       FIELD_PREP_WM16(CLK_UART_DIV_MASK, 0),
+	       RK3576_CRU_BASE + RK3576_CLKSEL_CON(60));
+	/* gpio0d5_sel=uart0_rx_m0 gpio0d4_sel=uart0_tx_m0 */
+	writel(FIELD_PREP_WM16(GPIO0D5_SEL_MASK, 9) |
+	       FIELD_PREP_WM16(GPIO0D4_SEL_MASK, 9),
+	       PMU1_IOC_BASE + GPIO0D_IOMUX_SEL_H);
+	/* gpio0d5_pull=up gpio0d4_pull=up */
+	writel(FIELD_PREP_WM16(GPIO0D5_PULL_MASK, 3) |
+	       FIELD_PREP_WM16(GPIO0D4_PULL_MASK, 3),
+	       PMU1_IOC_BASE + GPIO0D_PULL);
 }
 
 u32 read_brom_bootsource_id(void)

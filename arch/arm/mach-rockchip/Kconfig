@@ -458,6 +458,7 @@ config ROCKCHIP_RK3576
 	bool "Support Rockchip RK3576"
 	select ARM64
 	select SUPPORT_SPL
+	select SUPPORT_TPL
 	select SPL
 	select CLK
 	select PINCTRL
@@ -500,6 +501,9 @@ config ROCKCHIP_RK3576
 	imply SPL_SYSCON
 	imply ENV_RELOC_GD_ENV_ADDR
 	imply SYSRESET
+	imply TPL_HAVE_INIT_STACK if TPL
+	imply TPL_RAM if TPL
+	imply TPL_ROCKCHIP_COMMON_BOARD if TPL
 	help
 	  The Rockchip RK3576 is a ARM-based SoC with quad-core Cortex-A72 and
 	  and quad-core Cortex-A53.
