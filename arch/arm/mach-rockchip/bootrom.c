@@ -17,7 +17,7 @@
  */
 static jmp_buf brom_ctx __section(".data");
 
-static void _back_to_bootrom(enum rockchip_bootrom_cmd brom_cmd)
+static void __noreturn _back_to_bootrom(enum rockchip_bootrom_cmd brom_cmd)
 {
 	longjmp(brom_ctx, brom_cmd);
 }
@@ -65,7 +65,7 @@ static bool check_back_to_brom_dnl_flag(void)
  */
 int save_boot_params(void)
 {
-	int  ret = setjmp(brom_ctx);
+	int ret = setjmp(brom_ctx);
 
 	switch (ret) {
 	case 0:
@@ -73,16 +73,12 @@ int save_boot_params(void)
 			_back_to_bootrom(BROM_BOOT_ENTER_DNL);
 		/*
 		 * This is the initial pass through this function
-		 * (i.e. saving the context), setjmp just setup up the
-		 * brom_ctx: transfer back into the startup-code at
-		 * 'save_boot_params_ret' and let the compiler know
-		 * that this will not return.
+		 * (i.e. saving the context), setjmp just setup the
+		 * brom_ctx; transfer back into the startup-code at
+		 * 'save_boot_params_ret' and do not return.
 		 */
 		save_boot_params_ret();
-		while (true)
-			/* does not return */;
 		break;
-
 	case BROM_BOOT_NEXTSTAGE:
 		/*
 		 * To instruct the BROM to boot the next stage, we
