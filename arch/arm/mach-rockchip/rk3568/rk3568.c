@@ -103,6 +103,9 @@ void board_debug_uart_init(void)
 	static struct rk3568_pmugrf * const pmugrf = (void *)PMUGRF_BASE;
 	static struct rk3568_grf * const grf = (void *)GRF_BASE;
 
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
+
 	/* UART2 M0 */
 	rk_clrsetreg(&grf->iofunc_sel3, UART2_IO_SEL_MASK,
 		     UART2_IO_SEL_M0 << UART2_IO_SEL_SHIFT);
@@ -116,7 +119,9 @@ void board_debug_uart_init(void)
 
 int arch_cpu_init(void)
 {
-#ifdef CONFIG_XPL_BUILD
+	if (!IS_ENABLED(CONFIG_SPL_BUILD))
+		return 0;
+
 	/*
 	 * When perform idle operation, corresponding clock can
 	 * be opened or gated automatically.
@@ -145,7 +150,7 @@ int arch_cpu_init(void)
 	/* Enable VO power domain for display */
 	writel((PMU_PD_VO_DWN_ENA << 16),
 	       PMU_BASE_ADDR + PMU_PWR_GATE_SFTCON);
-#endif
+
 	return 0;
 }
 
