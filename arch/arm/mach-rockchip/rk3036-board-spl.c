@@ -11,10 +11,6 @@
 
 void board_init_f(ulong dummy)
 {
-#ifdef CONFIG_DEBUG_UART
-	debug_uart_init();
-#endif
-
 	/* Init secure timer */
 	rockchip_stimer_init();
 	/* Init ARM arch timer in arch/arm/cpu/armv7/arch_timer.c */

@@ -12,19 +12,15 @@ void board_init_f(ulong dummy)
 {
 	int ret;
 
-#if defined(CONFIG_DEBUG_UART) && defined(CONFIG_TPL_SERIAL)
-	debug_uart_init();
 	/*
 	 * Debug UART can be used from here if required:
 	 *
-	 * debug_uart_init();
 	 * printch('a');
 	 * printhex8(0x1234);
 	 * printascii("string");
 	 */
 #if CONFIG_TPL_BANNER_PRINT
 	printascii("U-Boot TPL board init\n");
-#endif
 #endif
 
 	rockchip_stimer_init();
