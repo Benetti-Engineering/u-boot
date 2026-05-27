@@ -61,6 +61,7 @@ void board_init_f(ulong dummy)
 	if (ret) {
 		if (!CONFIG_IS_ENABLED(SILENT_CONSOLE))
 			puts("DRAM init failed\n");
+		hang();
 	}
 
 	if (!CONFIG_IS_ENABLED(FRAMEWORK))
