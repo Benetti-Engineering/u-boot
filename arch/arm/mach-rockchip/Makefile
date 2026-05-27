@@ -50,9 +50,6 @@ obj-$(CONFIG_ROCKCHIP_RK3588) += rk3588/
 obj-$(CONFIG_ROCKCHIP_RV1108) += rv1108/
 obj-$(CONFIG_ROCKCHIP_RV1126) += rv1126/
 
-# Clear out SPL objects, in case this is a TPL build
-obj-spl-$(CONFIG_TPL_BUILD) =
-
-# Now add SPL/TPL objects back into the main build
-obj-$(CONFIG_XPL_BUILD) += $(obj-spl-y)
+# Add SPL/TPL objects to the main build
+obj-$(CONFIG_SPL_BUILD) += $(obj-spl-y)
 obj-$(CONFIG_TPL_BUILD) += $(obj-tpl-y)
