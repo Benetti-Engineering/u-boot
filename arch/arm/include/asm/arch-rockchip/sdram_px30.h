@@ -129,6 +129,4 @@ struct px30_sdram_params {
 	struct ddr_phy_regs phy_regs;
 	struct ddr_phy_skew *skew;
 };
-
-int sdram_init(void);
 #endif
