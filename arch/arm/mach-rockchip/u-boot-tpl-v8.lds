@@ -64,7 +64,7 @@ SECTIONS
 	/DISCARD/ : { *(.gnu*) }
 }
 
-#if defined(CONFIG_TPL_MAX_SIZE)
+#if IS_ENABLED(CONFIG_TPL_MAX_SIZE) && (CONFIG_TPL_MAX_SIZE > 0)
 ASSERT(__image_copy_end - __image_copy_start < (CONFIG_TPL_MAX_SIZE), \
 	"TPL image too big");
 #endif
@@ -72,12 +72,12 @@ ASSERT(__image_copy_end - __image_copy_start < (CONFIG_TPL_MAX_SIZE), \
 ASSERT(_image_binary_end % 8 == 0, \
        "_image_binary_end must be 8-byte aligned for device tree");
 
-#if defined(CONFIG_TPL_BSS_MAX_SIZE)
+#if IS_ENABLED(CONFIG_TPL_BSS_MAX_SIZE) && (CONFIG_TPL_BSS_MAX_SIZE > 0)
 ASSERT(__bss_end - __bss_start < (CONFIG_TPL_BSS_MAX_SIZE), \
 	"TPL image BSS too big");
 #endif
 
-#if defined(CONFIG_TPL_MAX_FOOTPRINT)
+#if IS_ENABLED(CONFIG_TPL_MAX_FOOTPRINT) && (CONFIG_TPL_MAX_FOOTPRINT > 0)
 ASSERT(__bss_end - _start < (CONFIG_TPL_MAX_FOOTPRINT), \
 	"TPL image plus BSS too big");
 #endif
