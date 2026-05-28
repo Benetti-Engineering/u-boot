@@ -50,7 +50,7 @@ int setjmp(jmp_buf env);
  * @env:	jump buffer
  * @val:	value to be returned by setjmp(), 0 is replaced by 1
  */
-void longjmp(jmp_buf env, int val);
+void __noreturn longjmp(jmp_buf env, int val);
 
 /**
  * initjmp() - prepare for a long jump to a given function with a given stack
