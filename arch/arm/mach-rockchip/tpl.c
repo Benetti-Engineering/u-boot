@@ -11,15 +11,12 @@
 #include <log.h>
 #include <ram.h>
 #include <spl.h>
+#include <timestamp.h>
 #include <version.h>
 #include <asm/io.h>
 #include <asm/arch-rockchip/bootrom.h>
 #include <asm/arch-rockchip/timer.h>
 #include <linux/bitops.h>
-
-#if CONFIG_IS_ENABLED(BANNER_PRINT)
-#include <timestamp.h>
-#endif
 
 __weak void tpl_board_init(void);
 
@@ -35,10 +32,9 @@ void board_init_f(ulong dummy)
 	 * printhex8(0x1234);
 	 * printascii("string");
 	 */
-#ifdef CONFIG_TPL_BANNER_PRINT
-	printascii("\nU-Boot TPL " PLAIN_VERSION " (" U_BOOT_DATE " - " \
-				U_BOOT_TIME ")\n");
-#endif
+	if (CONFIG_IS_ENABLED(BANNER_PRINT))
+		printascii("\nU-Boot " PHASE_NAME " " PLAIN_VERSION
+			   " (" U_BOOT_DATE " - " U_BOOT_TIME ")\n");
 
 	/* Init secure timer */
 	rockchip_stimer_init();

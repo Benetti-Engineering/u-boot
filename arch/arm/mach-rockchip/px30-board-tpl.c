@@ -19,9 +19,8 @@ void board_init_f(ulong dummy)
 	 * printhex8(0x1234);
 	 * printascii("string");
 	 */
-#if CONFIG_TPL_BANNER_PRINT
-	printascii("U-Boot TPL board init\n");
-#endif
+	if (CONFIG_IS_ENABLED(BANNER_PRINT))
+		printascii("U-Boot TPL board init\n");
 
 	rockchip_stimer_init();
 
