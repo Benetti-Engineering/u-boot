@@ -724,7 +724,7 @@ void psci_system_reset(void);
  * If your implementation of save_boot_params() is in assembler then you
  * should use 'b' or 'bx' to return to save_boot_params_ret.
  */
-void save_boot_params_ret(void);
+void __noreturn save_boot_params_ret(void);
 
 /**
  * mmu_set_region_dcache_behaviour_phys() - set virt/phys mapping
