@@ -8,6 +8,15 @@
 #define PMUGRF_BASE			0xff370000
 #define OS_REG18_REG			0x248
 
+#if IS_ENABLED(CONFIG_TPL_BUILD) && !CONFIG_IS_ENABLED(DM)
+
+int sdram_init(void)
+{
+	return -ENOSYS;
+}
+
+#else
+
 static int rk3528_dmc_get_info(struct udevice *dev, struct ram_info *info)
 {
 	info->base = CFG_SYS_SDRAM_BASE;
@@ -31,3 +40,5 @@ U_BOOT_DRIVER(rockchip_rk3528_dmc) = {
 	.of_match = rk3528_dmc_ids,
 	.ops = &rk3528_dmc_ops,
 };
+
+#endif

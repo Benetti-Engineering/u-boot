@@ -370,6 +370,7 @@ config ROCKCHIP_RK3528
 	bool "Support Rockchip RK3528"
 	select ARM64
 	select SUPPORT_SPL
+	select SUPPORT_TPL
 	select SPL
 	select CLK
 	select PINCTRL
@@ -413,6 +414,9 @@ config ROCKCHIP_RK3528
 	imply ENV_RELOC_GD_ENV_ADDR
 	imply SYSRESET
 	imply SYSRESET_PSCI if SPL_ATF
+	imply TPL_HAVE_INIT_STACK if TPL
+	imply TPL_RAM if TPL
+	imply TPL_ROCKCHIP_COMMON_BOARD if TPL
 	help
 	  The Rockchip RK3528 is a ARM-based SoC with a quad-core Cortex-A53.
 

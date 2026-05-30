@@ -7,7 +7,8 @@
 #include <misc.h>
 #include <asm/armv8/mmu.h>
 #include <asm/arch-rockchip/bootrom.h>
-#include <asm/arch-rockchip/hardware.h>
+#include <asm/io.h>
+#include <linux/hw_bitfield.h>
 
 #define VPU_GRF_BASE			0xff340000
 #define USB3OTG_CON1			0x44
@@ -17,6 +18,16 @@
 #define FW_DDR_MST7_REG			0x5c
 #define FW_DDR_MST14_REG		0x78
 #define FW_DDR_MST16_REG		0x80
+
+#define GPIO4_IOC_BASE			0xff550000
+#define GPIO4C_IOMUX_SEL_H_REG		0x0094
+#define GPIO4C7_SEL_MASK		GENMASK(15, 12)
+#define GPIO4D_IOMUX_SEL_L_REG		0x0098
+#define GPIO4D0_SEL_MASK		GENMASK(3, 0)
+#define GPIO4C_PULL_REG			0x0248
+#define GPIO4C7_PULL_MASK		GENMASK(15, 14)
+#define GPIO4D_PULL_REG			0x024c
+#define GPIO4D0_PULL_MASK		GENMASK(1, 0)
 
 const char * const boot_devices[BROM_LAST_BOOTSOURCE + 1] = {
 	[BROM_BOOTSOURCE_EMMC] = "/soc/mmc@ffbf0000",
@@ -47,6 +58,21 @@ struct mm_region *mem_map = rk3528_mem_map;
 
 void board_debug_uart_init(void)
 {
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
+
+	/* gpio4c7_sel=uart0_rx_m0 */
+	writel(FIELD_PREP_WM16(GPIO4C7_SEL_MASK, 1),
+	       GPIO4_IOC_BASE + GPIO4C_IOMUX_SEL_H_REG);
+	/* gpio4d0_sel=uart0_tx_m0 */
+	writel(FIELD_PREP_WM16(GPIO4D0_SEL_MASK, 1),
+	       GPIO4_IOC_BASE + GPIO4D_IOMUX_SEL_L_REG);
+	/* gpio4c7_pull=up */
+	writel(FIELD_PREP_WM16(GPIO4C7_PULL_MASK, 1),
+	       GPIO4_IOC_BASE + GPIO4C_PULL_REG);
+	/* gpio4d0_pull=up */
+	writel(FIELD_PREP_WM16(GPIO4D0_PULL_MASK, 1),
+	       GPIO4_IOC_BASE + GPIO4D_PULL_REG);
 }
 
 int arch_cpu_init(void)
