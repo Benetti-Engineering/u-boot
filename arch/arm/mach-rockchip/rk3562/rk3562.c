@@ -7,6 +7,7 @@
 #include <misc.h>
 #include <asm/armv8/mmu.h>
 #include <asm/arch-rockchip/bootrom.h>
+#include <asm/arch-rockchip/cru_rk3562.h>
 #include <asm/io.h>
 #include <linux/hw_bitfield.h>
 
@@ -19,6 +20,14 @@
 
 #define GRF_PERI_BASE			0xff040000
 #define USB3OTG_CON1			0x0094
+
+#define GPIO0_IOC_BASE			0xff080000
+#define GPIO0D_IOMUX_SEL_L_REG		0x0018
+#define GPIO0D1_SEL_MASK		GENMASK(6, 4)
+#define GPIO0D0_SEL_MASK		GENMASK(2, 0)
+#define GPIO0D_PULL_REG			0x002c
+#define GPIO0D1_PULL_MASK		GENMASK(3, 2)
+#define GPIO0D0_PULL_MASK		GENMASK(1, 0)
 
 const char * const boot_devices[BROM_LAST_BOOTSOURCE + 1] = {
 	[BROM_BOOTSOURCE_EMMC] = "/soc/mmc@ff870000",
@@ -63,6 +72,21 @@ struct mm_region *mem_map = rk3562_mem_map;
 
 void board_debug_uart_init(void)
 {
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
+
+	/* sclk_pmu1_uart0_sel=osc clk_pmu1_uart0_src_div=0 */
+	writel(FIELD_PREP_WM16(CLK_PMU1_UART0_SEL_MASK, CLK_UART_SEL_24M) |
+	       FIELD_PREP_WM16(CLK_PMU1_UART0_SRC_DIV_MASK, 0),
+	       RK3562_PMU1_CLKSEL_CON(2));
+	/* gpio0d0_sel=uart0_rx_m0 gpio0d1_sel=uart0_tx_m0 */
+	writel(FIELD_PREP_WM16(GPIO0D1_SEL_MASK, 1) |
+	       FIELD_PREP_WM16(GPIO0D0_SEL_MASK, 1),
+	       GPIO0_IOC_BASE + GPIO0D_IOMUX_SEL_L_REG);
+	/* gpio0d1_p=up gpio0d0_p=up */
+	writel(FIELD_PREP_WM16(GPIO0D1_PULL_MASK, 1) |
+	       FIELD_PREP_WM16(GPIO0D0_PULL_MASK, 1),
+	       GPIO0_IOC_BASE + GPIO0D_PULL_REG);
 }
 
 int arch_cpu_init(void)
