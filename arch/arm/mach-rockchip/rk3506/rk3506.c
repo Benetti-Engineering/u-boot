@@ -6,6 +6,7 @@
 #include <dm.h>
 #include <misc.h>
 #include <asm/arch-rockchip/bootrom.h>
+#include <asm/arch-rockchip/cru_rk3506.h>
 #include <asm/io.h>
 #include <linux/hw_bitfield.h>
 
@@ -16,6 +17,14 @@
 #define FW_DDR_MST2_REG			0x28
 #define FW_DDR_MST3_REG			0x2c
 
+#define GPIO0_IOC_BASE			0xff950000
+#define GPIO0C_IOMUX_SEL_1_REG		0x0014
+#define GPIO0C7_SEL_MASK		GENMASK(15, 12)
+#define GPIO0C6_SEL_MASK		GENMASK(11, 8)
+#define GPIO0C_PULL_REG			0x0208
+#define GPIO0C7_PULL_MASK		GENMASK(15, 14)
+#define GPIO0C6_PULL_MASK		GENMASK(13, 12)
+
 const char * const boot_devices[BROM_LAST_BOOTSOURCE + 1] = {
 	[BROM_BOOTSOURCE_EMMC] = "/soc/mmc@ff480000",
 	[BROM_BOOTSOURCE_SD] = "/soc/mmc@ff480000",
@@ -23,6 +32,21 @@ const char * const boot_devices[BROM_LAST_BOOTSOURCE + 1] = {
 
 void board_debug_uart_init(void)
 {
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
+
+	/* sclk_uart0_sel=osc sclk_uart0_div=0 */
+	writel(FIELD_PREP_WM16(SCLK_UART0_SEL_MASK, 0) |
+	       FIELD_PREP_WM16(SCLK_UART0_DIV_MASK, 0),
+	       RK3506_CLKSEL_CON(29));
+	/* gpio0c7_sel=uart0_rx gpio0c6_sel=uart0_tx */
+	writel(FIELD_PREP_WM16(GPIO0C7_SEL_MASK, 1) |
+	       FIELD_PREP_WM16(GPIO0C6_SEL_MASK, 1),
+	       GPIO0_IOC_BASE + GPIO0C_IOMUX_SEL_1_REG);
+	/* gpio0c7_pull=up gpio0c6_pull=up */
+	writel(FIELD_PREP_WM16(GPIO0C7_PULL_MASK, 1) |
+	       FIELD_PREP_WM16(GPIO0C6_PULL_MASK, 1),
+	       GPIO0_IOC_BASE + GPIO0C_PULL_REG);
 }
 
 int arch_cpu_init(void)

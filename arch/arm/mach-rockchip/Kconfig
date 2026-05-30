@@ -323,6 +323,7 @@ config ROCKCHIP_RK3506
 	bool "Support Rockchip RK3506"
 	select CPU_V7A
 	select SUPPORT_SPL
+	select SUPPORT_TPL
 	select SPL
 	select CLK
 	select PINCTRL
@@ -363,6 +364,9 @@ config ROCKCHIP_RK3506
 	imply SYS_ARCH_TIMER
 	imply SYSRESET
 	imply SYSRESET_PSCI if SPL_OPTEE_IMAGE
+	imply TPL_HAVE_INIT_STACK if TPL
+	imply TPL_RAM if TPL
+	imply TPL_ROCKCHIP_COMMON_BOARD if TPL
 	help
 	  The Rockchip RK3506 is a ARM-based SoC with a tri-core Cortex-A7.
 
