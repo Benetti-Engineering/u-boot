@@ -135,8 +135,11 @@ enum {
 
 void board_debug_uart_init(void)
 {
-	__maybe_unused static struct rk3588_bus_ioc * const bus_ioc = (void *)BUS_IOC_BASE;
+	static struct rk3588_bus_ioc * const bus_ioc = (void *)BUS_IOC_BASE;
 	static struct rk3588_pmu2_ioc * const pmu2_ioc = (void *)PMU2_IOC_BASE;
+
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
 
 	/* Refer to BUS_IOC */
 	rk_clrsetreg(&pmu2_ioc->gpio0b_iomux_sel_h,
@@ -173,14 +176,13 @@ void rockchip_stimer_init(void)
 }
 #endif
 
-#ifndef CONFIG_TPL_BUILD
 int arch_cpu_init(void)
 {
-#ifdef CONFIG_XPL_BUILD
-#ifdef CONFIG_ROCKCHIP_DISABLE_FORCE_JTAG
 	static struct rk3588_sysgrf * const sys_grf = (void *)SYS_GRF_BASE;
-#endif
 	int secure_reg;
+
+	if (!IS_ENABLED(CONFIG_SPL_BUILD))
+		return 0;
 
 	/* Set the SDMMC eMMC crypto_ns FSPI access secure area */
 	secure_reg = readl(FIREWALL_DDR_BASE + FW_DDR_MST5_REG);
@@ -215,19 +217,16 @@ int arch_cpu_init(void)
 	secure_reg &= 0xffff0000;
 	writel(secure_reg, FIREWALL_SYSMEM_BASE + FW_SYSM_MST27_REG);
 
-#ifdef CONFIG_ROCKCHIP_DISABLE_FORCE_JTAG
 	/* Disable JTAG exposed on SDMMC */
-	rk_clrreg(&sys_grf->soc_con[6], SYS_GRF_FORCE_JTAG);
-#endif
+	if (IS_ENABLED(CONFIG_ROCKCHIP_DISABLE_FORCE_JTAG))
+		rk_clrreg(&sys_grf->soc_con[6], SYS_GRF_FORCE_JTAG);
 
 	/* Disable USB3OTG U3 ports, later enabled by USBDP PHY driver */
 	writel(0xffff0188, USB_GRF_BASE + USB3OTG0_CON1);
 	writel(0xffff0188, USB_GRF_BASE + USB3OTG1_CON1);
-#endif
 
 	return 0;
 }
-#endif
 
 /*
  * RK3588 has two known memory gaps when using 16+ GiB DRAM,

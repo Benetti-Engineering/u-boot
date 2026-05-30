@@ -10,6 +10,15 @@
 
 #define PMU1GRF_BASE			0xfd58a000
 
+#if IS_ENABLED(CONFIG_TPL_BUILD) && !CONFIG_IS_ENABLED(DM)
+
+int sdram_init(void)
+{
+	return -ENOSYS;
+}
+
+#else
+
 static int rk3588_dmc_get_info(struct udevice *dev, struct ram_info *info)
 {
 	struct rk3588_pmu1grf * const pmugrf = (void *)PMU1GRF_BASE;
@@ -36,3 +45,5 @@ U_BOOT_DRIVER(rockchip_rk3588_dmc) = {
 	.of_match = rk3588_dmc_ids,
 	.ops = &rk3588_dmc_ops,
 };
+
+#endif

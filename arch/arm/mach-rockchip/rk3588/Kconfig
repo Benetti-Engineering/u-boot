@@ -424,6 +424,21 @@ config ROCKCHIP_STIMER_BASE
 config SYS_SOC
 	default "rk3588"
 
+config TPL_LDSCRIPT
+	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
+
+config TPL_TEXT_BASE
+	default 0xff001000
+
+config TPL_MAX_SIZE
+	default 0x3f000
+
+config TPL_STACK
+	default 0xff040000
+
+config TPL_SYS_MALLOC_F_LEN
+	default 0x1000
+
 source "board/armsom/sige7-rk3588/Kconfig"
 source "board/coolpi/genbook_cm5_rk3588/Kconfig"
 source "board/edgeble/neural-compute-module-6/Kconfig"
