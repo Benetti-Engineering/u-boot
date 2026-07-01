@@ -52,8 +52,8 @@ void board_init_f(ulong dummy)
 		hang();
 	}
 
-	/* Init ARM arch timer */
-	if (IS_ENABLED(CONFIG_SYS_ARCH_TIMER))
+	/* Init gd->arch.timer_rate_hz on ARMv7 */
+	if (!IS_ENABLED(CONFIG_ARM64) && IS_ENABLED(CONFIG_SYS_ARCH_TIMER))
 		timer_init();
 
 	tpl_board_init();
