@@ -133,7 +133,7 @@ void printdec(unsigned int value);
 /*
  * Now define some functions - this should be inserted into the serial driver
  */
-#define DEBUG_UART_FUNCS \
+#define _DEBUG_UART_FUNCS \
 \
 	static inline void _printch(int ch) \
 	{ \
@@ -198,6 +198,20 @@ void printdec(unsigned int value);
 		_debug_uart_init(); \
 		_DEBUG_UART_ANNOUNCE \
 	} \
+
+/*
+ * Include alias to put[cs] in xPL builds when common/console.o is unavailable.
+ */
+#if IS_ENABLED(CONFIG_XPL_BUILD) && !CONFIG_IS_ENABLED(LIBCOMMON_SUPPORT)
+
+#define DEBUG_UART_FUNCS \
+	_DEBUG_UART_FUNCS \
+	void putc(const char c) __alias(printch); \
+	void puts(const char *s) __alias(printascii); \
+
+#else
+#define DEBUG_UART_FUNCS _DEBUG_UART_FUNCS
+#endif
 
 #else
 
