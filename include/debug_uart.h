@@ -74,7 +74,7 @@ static inline void board_debug_uart_init(void)
  *
  * @ch:		Character to output
  */
-void printch(int ch);
+void printch(const char ch);
 
 /**
  * printascii() - Output an ASCII string to the debug UART
@@ -142,7 +142,7 @@ void printdec(unsigned int value);
 		_debug_uart_putc(ch); \
 	} \
 \
-	void printch(int ch) \
+	void printch(const char ch) \
 	{ \
 		_printch(ch); \
 	} \
