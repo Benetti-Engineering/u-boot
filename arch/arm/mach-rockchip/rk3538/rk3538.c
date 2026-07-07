@@ -10,6 +10,16 @@
 #include <asm/io.h>
 #include <linux/hw_bitfield.h>
 
+#define PMUIO0_IOC_BASE			0xfd1b0000
+#define GPIO0B_IOMUX_SEL_1		0x000c
+#define GPIO0B7_SEL_MASK		GENMASK(15, 12)
+#define GPIO0C_IOMUX_SEL_0		0x0010
+#define GPIO0C0_SEL_MASK		GENMASK(3, 0)
+#define GPIO0B_PULL			0x0304
+#define GPIO0B7_PULL_MASK		GENMASK(15, 14)
+#define GPIO0C_PULL			0x0308
+#define GPIO0C0_PULL_MASK		GENMASK(1, 0)
+
 #define PMU_SGRF_BASE			0xfd330000
 #define PMU_SGRF_SOC_CON0		0x0000
 
@@ -56,6 +66,21 @@ struct mm_region *mem_map = rk3538_mem_map;
 
 void board_debug_uart_init(void)
 {
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
+
+	/* gpio0b7_sel=uart0_rx_m0 */
+	writel(FIELD_PREP_WM16(GPIO0B7_SEL_MASK, 1),
+	       PMUIO0_IOC_BASE + GPIO0B_IOMUX_SEL_1);
+	/* gpio0c0_sel=uart0_tx_m0 */
+	writel(FIELD_PREP_WM16(GPIO0C0_SEL_MASK, 1),
+	       PMUIO0_IOC_BASE + GPIO0C_IOMUX_SEL_0);
+	/* gpio0b7_pull=up */
+	writel(FIELD_PREP_WM16(GPIO0B7_PULL_MASK, 1),
+	       PMUIO0_IOC_BASE + GPIO0B_PULL);
+	/* gpio0c0_pull=up */
+	writel(FIELD_PREP_WM16(GPIO0C0_PULL_MASK, 1),
+	       PMUIO0_IOC_BASE + GPIO0C_PULL);
 }
 
 int arch_cpu_init(void)
