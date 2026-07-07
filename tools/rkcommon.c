@@ -153,6 +153,7 @@ static struct spl_info spl_infos[] = {
 	{ "rk3538", "RK35", 0x20000 - 0x1000, false, RK_HEADER_V2 },
 	{ "rk3562", "RK35", 0x10000 - 0x1000, false, RK_HEADER_V2 },
 	{ "rk3568", "RK35", 0x10000 - 0x1000, false, RK_HEADER_V2 },
+	{ "rk3572", "RK35", 0x80000 - 0x1000, false, RK_HEADER_V2 },
 	{ "rk3576", "RK35", 0x80000 - 0x1000, false, RK_HEADER_V2 },
 	{ "rk3588", "RK35", 0x100000 - 0x1000, false, RK_HEADER_V2 },
 	{ "rv1103b", "110E", 0x8000 - 0x1000, false, RK_HEADER_V2 },
