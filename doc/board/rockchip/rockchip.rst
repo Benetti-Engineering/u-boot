@@ -158,6 +158,9 @@ List of mainline supported Rockchip boards:
      - Radxa ROCK 3A (rock-3a-rk3568)
      - Radxa ROCK 3B (rock-3b-rk3568)
 
+* rk3572
+     - Generic RK3572 (generic-rk3572)
+
 * rk3576
      - ArmSoM Sige5 (sige5-rk3576)
      - Firefly ROC-RK3576-PC (roc-pc-rk3576)
@@ -359,6 +362,15 @@ To build rk3568 boards:
         [or]export BL31=../rkbin/bin/rk35/rk3568_bl31_v1.34.elf
         export ROCKCHIP_TPL=../rkbin/bin/rk35/rk3568_ddr_1560MHz_v1.13.bin
         make evb-rk3568_defconfig
+        make CROSS_COMPILE=aarch64-linux-gnu-
+
+To build rk3572 boards:
+
+.. code-block:: bash
+
+        export BL31=../rkbin/bin/rk35/rk3572_bl31_v1.12.elf
+        export ROCKCHIP_TPL=../rkbin/bin/rk35/rk3572_ddr_lp4_2112MHz_lp5_2736MHz_v1.09.bin
+        make generic-rk3572_defconfig
         make CROSS_COMPILE=aarch64-linux-gnu-
 
 To build rk3576 boards:

@@ -1,0 +1,5 @@
+GENERIC-RK3572
+M:	Jonas Karlman <jonas@kwiboo.se>
+S:	Maintained
+N:	rk3572-generic
+F:	configs/generic-rk3572_defconfig
