@@ -1,0 +1,15 @@
+if ROCKCHIP_RK3538
+
+config ROCKCHIP_BOOT_MODE_REG
+	default 0xfd181000
+
+config ROCKCHIP_STIMER_BASE
+	default 0xfd9b0000
+
+config SYS_SOC
+	default "rk3538"
+
+config SYS_CONFIG_NAME
+	default "rk3538_common"
+
+endif
