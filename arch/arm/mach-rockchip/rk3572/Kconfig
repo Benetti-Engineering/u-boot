@@ -1,0 +1,15 @@
+if ROCKCHIP_RK3572
+
+config ROCKCHIP_BOOT_MODE_REG
+	default 0x26043000
+
+config ROCKCHIP_STIMER_BASE
+	default 0x26740000
+
+config SYS_SOC
+	default "rk3572"
+
+config SYS_CONFIG_NAME
+	default "rk3572_common"
+
+endif
