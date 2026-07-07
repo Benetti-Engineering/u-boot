@@ -263,6 +263,8 @@ static int rockchip_usb2phy_probe(struct udevice *dev)
 	if (dev_read_bool(dev, "rockchip,usbgrf"))
 		priv->reg_base =
 			syscon_regmap_lookup_by_phandle(dev, "rockchip,usbgrf");
+	else if (device_is_compatible(dev, "rockchip,rk3572-usb2phy"))
+		regmap_init_mem_index(dev_ofnode(dev), &priv->reg_base, 0);
 	else
 		priv->reg_base = syscon_get_regmap(dev_get_parent(dev));
 	if (IS_ERR(priv->reg_base))
@@ -512,6 +514,28 @@ static const struct rockchip_usb2phy_cfg rk3568_phy_cfgs[] = {
 	{ /* sentinel */ }
 };
 
+static const struct rockchip_usb2phy_cfg rk3572_phy_cfgs[] = {
+	{
+		.reg		= 0x26054000,
+		.clkout_ctl	= { 0x0008, 0, 0, 1, 0 },
+		.port_cfgs	= {
+			[USB2PHY_PORT_OTG] = {
+				.phy_sus	= { 0x0000, 1, 0, 2, 1 },
+			}
+		},
+	},
+	{
+		.reg		= 0x26056000,
+		.clkout_ctl	= { 0x0008, 0, 0, 1, 0 },
+		.port_cfgs	= {
+			[USB2PHY_PORT_OTG] = {
+				.phy_sus	= { 0x0000, 1, 0, 2, 1 },
+			}
+		},
+	},
+	{ /* sentinel */ }
+};
+
 static const struct rockchip_usb2phy_cfg rk3576_phy_cfgs[] = {
 	{
 		.reg		= 0x0000,
@@ -648,6 +672,10 @@ static const struct udevice_id rockchip_usb2phy_ids[] = {
 	{
 		.compatible = "rockchip,rk3568-usb2phy",
 		.data = (ulong)&rk3568_phy_cfgs,
+	},
+	{
+		.compatible = "rockchip,rk3572-usb2phy",
+		.data = (ulong)&rk3572_phy_cfgs,
 	},
 	{
 		.compatible = "rockchip,rk3576-usb2phy",
