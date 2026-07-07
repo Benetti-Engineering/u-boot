@@ -49,6 +49,14 @@
 
 #define OTPC_TIMEOUT			10000
 
+#define RK3538_OTPC_USER_ENABLE		0x00ac
+#define RK3538_OTPC_USER_CTRL		0x00e4
+#define RK3538_OTPC_INT_STATUS		0x016c
+#define RK3538_OTPC_USER_ADDR		0x01d8
+#define RK3538_OTPC_SBPI_CTRL		0x01f8
+#define RK3538_OTPC_SBPI_CMD_VALID_PRE	0x02c0
+#define RK3538_OTPC_USER_Q		0x02d8
+
 #define RK3588_OTPC_AUTO_CTRL		0x0004
 #define RK3588_ADDR_SHIFT		16
 #define RK3588_ADDR(n)			((n) << RK3588_ADDR_SHIFT)
@@ -179,6 +187,61 @@ static int rockchip_px30_otp_read(struct udevice *dev, int offset,
 
 read_end:
 	writel(0x0 | OTPC_USE_USER_MASK, otp->base + OTPC_USER_CTRL);
+
+	return ret;
+}
+
+static int rockchip_rk3538_otp_ecc_enable(struct rockchip_otp_plat *otp,
+					  bool enable)
+{
+	writel(SBPI_DAP_ADDR_MASK | (SBPI_DAP_ADDR << SBPI_DAP_ADDR_SHIFT),
+	       otp->base + RK3538_OTPC_SBPI_CTRL);
+
+	writel(SBPI_CMD_VALID_MASK | 0x1,
+	       otp->base + RK3538_OTPC_SBPI_CMD_VALID_PRE);
+	writel(SBPI_DAP_CMD_WRF | SBPI_DAP_REG_ECC,
+	       otp->base + OTPC_SBPI_CMD0_OFFSET);
+
+	if (enable)
+		writel(SBPI_ECC_ENABLE, otp->base + OTPC_SBPI_CMD1_OFFSET);
+	else
+		writel(SBPI_ECC_DISABLE, otp->base + OTPC_SBPI_CMD1_OFFSET);
+
+	writel(SBPI_ENABLE_MASK | SBPI_ENABLE, otp->base + RK3538_OTPC_SBPI_CTRL);
+
+	return rockchip_otp_poll_timeout(otp, OTPC_SBPI_DONE, RK3538_OTPC_INT_STATUS);
+}
+
+static int rockchip_rk3538_otp_read(struct udevice *dev, int offset,
+				    void *buf, int size)
+{
+	struct rockchip_otp_plat *otp = dev_get_plat(dev);
+	u16 *buffer = buf;
+	int ret;
+
+	ret = rockchip_rk3538_otp_ecc_enable(otp, false);
+	if (ret)
+		return ret;
+
+	writel(OTPC_USE_USER | OTPC_USE_USER_MASK, otp->base + RK3538_OTPC_USER_CTRL);
+	udelay(5);
+
+	while (size--) {
+		writel(offset++ | OTPC_USER_ADDR_MASK,
+		       otp->base + RK3538_OTPC_USER_ADDR);
+		writel(OTPC_USER_FSM_ENABLE | OTPC_USER_FSM_ENABLE_MASK,
+		       otp->base + RK3538_OTPC_USER_ENABLE);
+
+		ret = rockchip_otp_poll_timeout(otp, OTPC_USER_DONE,
+						RK3538_OTPC_INT_STATUS);
+		if (ret)
+			goto read_end;
+
+		*buffer++ = (u16)(readl(otp->base + RK3538_OTPC_USER_Q) & 0xFFFF);
+	}
+
+read_end:
+	writel(0x0 | OTPC_USE_USER_MASK, otp->base + RK3538_OTPC_USER_CTRL);
 
 	return ret;
 }
@@ -355,6 +418,12 @@ static const struct rockchip_otp_data px30_data = {
 	.size = 0x40,
 };
 
+static const struct rockchip_otp_data rk3538_data = {
+	.read = rockchip_rk3538_otp_read,
+	.size = 0xc0,
+	.block_size = 2,
+};
+
 static const struct rockchip_otp_data rk3568_data = {
 	.read = rockchip_rk3568_otp_read,
 	.size = 0x80,
@@ -397,6 +466,10 @@ static const struct udevice_id rockchip_otp_ids[] = {
 	{
 		.compatible = "rockchip,rk3528-otp",
 		.data = (ulong)&rk3568_data,
+	},
+	{
+		.compatible = "rockchip,rk3538-otp",
+		.data = (ulong)&rk3538_data,
 	},
 	{
 		.compatible = "rockchip,rk3562-otp",
