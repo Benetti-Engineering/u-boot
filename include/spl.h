@@ -828,7 +828,7 @@ struct spl_boot_device {
  * @load_image: Function to call to load image
  */
 struct spl_image_loader {
-#ifdef CONFIG_SPL_LIBCOMMON_SUPPORT
+#if CONFIG_IS_ENABLED(LIBCOMMON_SUPPORT)
 	const char *name;
 #endif
 	uint boot_device;
@@ -845,7 +845,7 @@ struct spl_image_loader {
 /* Helper function for accessing the name */
 static inline const char *spl_loader_name(const struct spl_image_loader *loader)
 {
-#ifdef CONFIG_SPL_LIBCOMMON_SUPPORT
+#if CONFIG_IS_ENABLED(LIBCOMMON_SUPPORT)
 	const char *name;
 	name = spl_board_loader_name(loader->boot_device);
 	return name ?: loader->name;
@@ -864,7 +864,7 @@ static inline const char *spl_loader_name(const struct spl_image_loader *loader)
  * _boot_device is the BOOT_DEVICE_... value
  * _method is the load_image function to call
  */
-#ifdef CONFIG_SPL_LIBCOMMON_SUPPORT
+#if CONFIG_IS_ENABLED(LIBCOMMON_SUPPORT)
 #define SPL_LOAD_IMAGE_METHOD(_name, _priority, _boot_device, _method) \
 	SPL_LOAD_IMAGE(_boot_device ## _priority ## _method) = { \
 		.name = _name, \

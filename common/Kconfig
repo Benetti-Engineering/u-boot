@@ -1286,6 +1286,9 @@ endif # VPL_BLOBLIST
 
 endmenu
 
+config LIBCOMMON_SUPPORT
+	def_bool y
+
 source "common/spl/Kconfig"
 
 config IMAGE_SIGN_INFO
