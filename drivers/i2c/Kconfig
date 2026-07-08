@@ -78,14 +78,14 @@ config SYS_I2C_LEGACY
 
 config SPL_SYS_I2C_LEGACY
 	bool "Enable legacy I2C subsystem and drivers in SPL"
-	depends on SUPPORT_SPL && !SPL_DM_I2C
+	depends on SPL && !SPL_DM_I2C
 	help
 	  Enable the legacy I2C subsystem and drivers in SPL.  This is useful
 	  in some size constrained situations.
 
 config TPL_SYS_I2C_LEGACY
 	bool "Enable legacy I2C subsystem and drivers in TPL"
-	depends on SUPPORT_TPL && !SPL_DM_I2C
+	depends on TPL && !TPL_DM_I2C
 	help
 	  Enable the legacy I2C subsystem and drivers in TPL.  This is useful
 	  in some size constrained situations.
