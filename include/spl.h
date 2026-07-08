@@ -93,7 +93,7 @@ enum xpl_phase_t {
  *
  * To include code only in SPL, you might do:
  *
- *    #if defined(CONFIG_XPL_BUILD) && !defined(CONFIG_TPL_BUILD)
+ *    #ifdef CONFIG_SPL_BUILD
  *    ...
  *    #endif
  *
