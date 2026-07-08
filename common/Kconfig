@@ -141,8 +141,7 @@ config SPL_SILENT_CONSOLE
 	default y if SILENT_CONSOLE && !SANDBOX
 	help
 	  This selects a silent console in SPL. When enabled it drops some
-	  output messages. The GD_FLG_SILENT flag is not used in SPL so there
-	  is no run-time control of console messages in SPL.
+	  output messages.
 
 	  Future work may allow the SPL console to be silenced completely using
 	  this option.
@@ -153,8 +152,7 @@ config TPL_SILENT_CONSOLE
 	default y if SILENT_CONSOLE && !SANDBOX
 	help
 	  This selects a silent console in TPL. When enabled it drops some
-	  output messages. The GD_FLG_SILENT flag is not used in TPL so there
-	  is no run-time control of console messages in TPL.
+	  output messages.
 
 	  Future work may allow the TPL console to be silenced completely using
 	  this option.
