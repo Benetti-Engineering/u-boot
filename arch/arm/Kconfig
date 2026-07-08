@@ -509,6 +509,7 @@ config SYS_L2_PL310
 
 config SPL_SYS_L2_PL310
 	bool "ARM PL310 L2 cache controller in SPL"
+	depends on SPL
 	help
 	  Enable support for ARM PL310 L2 cache controller in SPL
 

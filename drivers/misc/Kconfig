@@ -53,6 +53,7 @@ config NVMEM
 
 config SPL_NVMEM
 	bool "NVMEM support in SPL"
+	depends on SPL
 	help
 	  This adds support for a common interface to different types of
 	  non-volatile memory. Consumers can use nvmem-cells properties to look
