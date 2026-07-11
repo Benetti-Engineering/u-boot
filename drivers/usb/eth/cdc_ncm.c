@@ -488,6 +488,9 @@ U_BOOT_DRIVER(usb_cdc_1_ncm) = {
 };
 
 static const struct usb_device_id cdc_ncm_id_table[] = {
+	/* ASIX AX88179A, AX88772D, AX88279, AX88279A */
+	{ USB_DEVICE_VER(0x0b95, 0x1790, 0x0200, 0x0500), },
+	/* CDC NCM */
 	{ USB_INTERFACE_INFO(USB_CLASS_COMM, USB_CDC_SUBCLASS_NCM,
 			     USB_CDC_PROTO_NONE), },
 	{ /* sentinel */ }
