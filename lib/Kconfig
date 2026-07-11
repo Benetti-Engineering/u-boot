@@ -938,6 +938,7 @@ config LZMA
 
 config LZMA_SIZE_OPTIMIZATION
 	bool "Optimize the LZMA algorithm for smaller binary size"
+	depends on LZMA
 	help
 	  This enables building the LZMA library optimized for size, rather
 	  than performance. This can be a loss of 15-20% in decompression
@@ -1039,6 +1040,7 @@ config SPL_LZMA
 
 config SPL_LZMA_SIZE_OPTIMIZATION
 	bool "Optimize the LZMA algorithm for smaller binary size in SPL"
+	depends on SPL_LZMA
 	help
 	  This enables building the LZMA library optimized for size, rather
 	  than performance. This can be a loss of 15-20% in decompression
