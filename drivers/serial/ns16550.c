@@ -613,8 +613,6 @@ static const struct udevice_id ns16550_serial_ids[] = {
 };
 #endif /* OF_REAL */
 
-/* TODO(sjg@chromium.org): Integrate this into a macro like CONFIG_IS_ENABLED */
-#if !defined(CONFIG_TPL_BUILD) || defined(CONFIG_TPL_DM_SERIAL)
 U_BOOT_DRIVER(ns16550_serial) = {
 	.name	= "ns16550_serial",
 	.id	= UCLASS_SERIAL,
@@ -632,7 +630,6 @@ U_BOOT_DRIVER(ns16550_serial) = {
 };
 
 DM_DRIVER_ALIAS(ns16550_serial, ti_da830_uart)
-#endif
 #endif /* SERIAL_PRESENT */
 
 #endif /* CONFIG_DM_SERIAL */
