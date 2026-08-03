@@ -9,10 +9,11 @@
 #include <clk-uclass.h>
 #include <asm/arch-rockchip/clock.h>
 #include <asm/arch-rockchip/cru_rk3506.h>
-#include <asm/arch-rockchip/hardware.h>
+#include <asm/io.h>
 #include <dm/device-internal.h>
 #include <dm/lists.h>
 #include <dt-bindings/clock/rockchip,rk3506-cru.h>
+#include <linux/hw_bitfield.h>
 
 #define DIV_TO_RATE(input_rate, div)    ((input_rate) / ((div) + 1))
 
@@ -120,10 +121,10 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 	 */
 	old_rate = rk3506_armclk_get_rate(priv);
 	if (new_rate >= old_rate) {
-		rk_clrsetreg(RK3506_CLKSEL_CON(15), ACLK_CORE_DIV_MASK,
-			     FIELD_PREP(ACLK_CORE_DIV_MASK, rate->aclk_div));
-		rk_clrsetreg(RK3506_CLKSEL_CON(16), PCLK_CORE_DIV_MASK,
-			     FIELD_PREP(PCLK_CORE_DIV_MASK, rate->pclk_div));
+		writel(FIELD_PREP_WM16(ACLK_CORE_DIV_MASK, rate->aclk_div),
+		       RK3506_CLKSEL_CON(15));
+		writel(FIELD_PREP_WM16(PCLK_CORE_DIV_MASK, rate->pclk_div),
+		       RK3506_CLKSEL_CON(16));
 	}
 
 	if (new_rate == 589824000 || new_rate == 1179648000) {
@@ -144,22 +145,22 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 	con = readl(RK3506_CLKSEL_CON(15));
 	old_div = FIELD_GET(CLK_CORE_SRC_DIV_MASK, con);
 	if (DIV_TO_RATE(prate, old_div) > new_rate) {
-		rk_clrsetreg(RK3506_CLKSEL_CON(15), CLK_CORE_SRC_DIV_MASK,
-			     FIELD_PREP(CLK_CORE_SRC_DIV_MASK, div - 1));
-		rk_clrsetreg(RK3506_CLKSEL_CON(15), CLK_CORE_SRC_SEL_MASK,
-			     FIELD_PREP(CLK_CORE_SRC_SEL_MASK, sel));
+		writel(FIELD_PREP_WM16(CLK_CORE_SRC_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(15));
+		writel(FIELD_PREP_WM16(CLK_CORE_SRC_SEL_MASK, sel),
+		       RK3506_CLKSEL_CON(15));
 	} else {
-		rk_clrsetreg(RK3506_CLKSEL_CON(15), CLK_CORE_SRC_SEL_MASK,
-			     FIELD_PREP(CLK_CORE_SRC_SEL_MASK, sel));
-		rk_clrsetreg(RK3506_CLKSEL_CON(15), CLK_CORE_SRC_DIV_MASK,
-			     FIELD_PREP(CLK_CORE_SRC_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_CORE_SRC_SEL_MASK, sel),
+		       RK3506_CLKSEL_CON(15));
+		writel(FIELD_PREP_WM16(CLK_CORE_SRC_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(15));
 	}
 
 	if (new_rate < old_rate) {
-		rk_clrsetreg(RK3506_CLKSEL_CON(15), ACLK_CORE_DIV_MASK,
-			     FIELD_PREP(ACLK_CORE_DIV_MASK, rate->aclk_div));
-		rk_clrsetreg(RK3506_CLKSEL_CON(16), PCLK_CORE_DIV_MASK,
-			     FIELD_PREP(PCLK_CORE_DIV_MASK, rate->pclk_div));
+		writel(FIELD_PREP_WM16(ACLK_CORE_DIV_MASK, rate->aclk_div),
+		       RK3506_CLKSEL_CON(15));
+		writel(FIELD_PREP_WM16(PCLK_CORE_DIV_MASK, rate->pclk_div),
+		       RK3506_CLKSEL_CON(16));
 	}
 
 	return rk3506_armclk_get_rate(priv);
@@ -207,26 +208,26 @@ static ulong rk3506_pll_div_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	case CLK_GPLL_DIV:
 		div = DIV_ROUND_UP(priv->gpll_hz, rate);
 		assert(div - 1 <= 15);
-		rk_clrsetreg(RK3506_CLKSEL_CON(0), CLK_GPLL_DIV_MASK,
-			     FIELD_PREP(CLK_GPLL_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_GPLL_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(0));
 		break;
 	case CLK_GPLL_DIV_100M:
 		div = DIV_ROUND_UP(priv->gpll_div_hz, rate);
 		assert(div - 1 <= 15);
-		rk_clrsetreg(RK3506_CLKSEL_CON(0), CLK_GPLL_DIV_100M_MASK,
-			     FIELD_PREP(CLK_GPLL_DIV_100M_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_GPLL_DIV_100M_MASK, div - 1),
+		       RK3506_CLKSEL_CON(0));
 		break;
 	case CLK_V0PLL_DIV:
 		div = DIV_ROUND_UP(priv->v0pll_hz, rate);
 		assert(div - 1 <= 15);
-		rk_clrsetreg(RK3506_CLKSEL_CON(1), CLK_V0PLL_DIV_MASK,
-			     FIELD_PREP(CLK_V0PLL_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_V0PLL_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(1));
 		break;
 	case CLK_V1PLL_DIV:
 		div = DIV_ROUND_UP(priv->v1pll_hz, rate);
 		assert(div - 1 <= 15);
-		rk_clrsetreg(RK3506_CLKSEL_CON(1), CLK_V1PLL_DIV_MASK,
-			     FIELD_PREP(CLK_V1PLL_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_V1PLL_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(1));
 		break;
 	default:
 		return -ENOENT;
@@ -291,22 +292,19 @@ static ulong rk3506_bus_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 
 	switch (clk_id) {
 	case ACLK_BUS_ROOT:
-		rk_clrsetreg(RK3506_CLKSEL_CON(21),
-			     ACLK_BUS_ROOT_SEL_MASK | ACLK_BUS_ROOT_DIV_MASK,
-			     FIELD_PREP(ACLK_BUS_ROOT_SEL_MASK, sel) |
-			     FIELD_PREP(ACLK_BUS_ROOT_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(ACLK_BUS_ROOT_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(ACLK_BUS_ROOT_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(21));
 		break;
 	case HCLK_BUS_ROOT:
-		rk_clrsetreg(RK3506_CLKSEL_CON(21),
-			     HCLK_BUS_ROOT_SEL_MASK | HCLK_BUS_ROOT_DIV_MASK,
-			     FIELD_PREP(HCLK_BUS_ROOT_SEL_MASK, sel) |
-			     FIELD_PREP(HCLK_BUS_ROOT_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(HCLK_BUS_ROOT_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(HCLK_BUS_ROOT_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(21));
 		break;
 	case PCLK_BUS_ROOT:
-		rk_clrsetreg(RK3506_CLKSEL_CON(22),
-			     PCLK_BUS_ROOT_SEL_MASK | PCLK_BUS_ROOT_DIV_MASK,
-			     FIELD_PREP(PCLK_BUS_ROOT_SEL_MASK, sel) |
-			     FIELD_PREP(PCLK_BUS_ROOT_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(PCLK_BUS_ROOT_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(PCLK_BUS_ROOT_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(22));
 		break;
 	default:
 		return -ENOENT;
@@ -353,29 +351,27 @@ static ulong rk3506_peri_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	u32 div, sel;
 
 	if (priv->v0pll_div_hz % rate == 0) {
-		sel = CLK_BUS_ROOT_SEL_V0PLL_DIV;
+		sel = CLK_PERI_ROOT_SEL_V0PLL_DIV;
 		div = DIV_ROUND_UP(priv->v0pll_div_hz, rate);
 	} else if (priv->v1pll_div_hz % rate == 0) {
-		sel = CLK_BUS_ROOT_SEL_V1PLL_DIV;
+		sel = CLK_PERI_ROOT_SEL_V1PLL_DIV;
 		div = DIV_ROUND_UP(priv->v1pll_div_hz, rate);
 	} else {
-		sel = CLK_BUS_ROOT_SEL_GPLL_DIV;
+		sel = CLK_PERI_ROOT_SEL_GPLL_DIV;
 		div = DIV_ROUND_UP(priv->gpll_div_hz, rate);
 	}
 	assert(div - 1 <= 31);
 
 	switch (clk_id) {
 	case ACLK_HSPERI_ROOT:
-		rk_clrsetreg(RK3506_CLKSEL_CON(49),
-			     ACLK_HSPERI_ROOT_SEL_MASK | ACLK_HSPERI_ROOT_DIV_MASK,
-			     FIELD_PREP(ACLK_HSPERI_ROOT_SEL_MASK, sel) |
-			     FIELD_PREP(ACLK_HSPERI_ROOT_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(ACLK_HSPERI_ROOT_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(ACLK_HSPERI_ROOT_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(49));
 		break;
 	case HCLK_LSPERI_ROOT:
-		rk_clrsetreg(RK3506_CLKSEL_CON(29),
-			     HCLK_LSPERI_ROOT_SEL_MASK | HCLK_LSPERI_ROOT_DIV_MASK,
-			     FIELD_PREP(HCLK_LSPERI_ROOT_SEL_MASK, sel) |
-			     FIELD_PREP(HCLK_LSPERI_ROOT_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(HCLK_LSPERI_ROOT_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(HCLK_LSPERI_ROOT_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(29));
 		break;
 	default:
 		return -ENOENT;
@@ -427,10 +423,9 @@ static ulong rk3506_sdmmc_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	}
 	assert(div - 1 <= 63);
 
-	rk_clrsetreg(RK3506_CLKSEL_CON(49),
-		     CCLK_SRC_SDMMC_SEL_MASK | CCLK_SRC_SDMMC_DIV_MASK,
-		     FIELD_PREP(CCLK_SRC_SDMMC_SEL_MASK, sel) |
-		     FIELD_PREP(CCLK_SRC_SDMMC_DIV_MASK, div - 1));
+	writel(FIELD_PREP_WM16(CCLK_SRC_SDMMC_SEL_MASK, sel) |
+	       FIELD_PREP_WM16(CCLK_SRC_SDMMC_DIV_MASK, div - 1),
+	       RK3506_CLKSEL_CON(49));
 
 	return rk3506_sdmmc_get_rate(priv, clk_id);
 }
@@ -473,10 +468,9 @@ static ulong rk3506_saradc_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	}
 	assert(div - 1 <= 15);
 
-	rk_clrsetreg(RK3506_CLKSEL_CON(54),
-		     CLK_SARADC_SEL_MASK | CLK_SARADC_DIV_MASK,
-		     FIELD_PREP(CLK_SARADC_SEL_MASK, sel) |
-		     FIELD_PREP(CLK_SARADC_DIV_MASK, div - 1));
+	writel(FIELD_PREP_WM16(CLK_SARADC_SEL_MASK, sel) |
+	       FIELD_PREP_WM16(CLK_SARADC_DIV_MASK, div - 1),
+	       RK3506_CLKSEL_CON(54));
 
 	return rk3506_saradc_get_rate(priv, clk_id);
 }
@@ -486,6 +480,7 @@ static ulong rk3506_tsadc_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	u32 con, div;
 
 	con = readl(RK3506_CLKSEL_CON(61));
+
 	switch (clk_id) {
 	case CLK_TSADC_TSEN:
 		div = FIELD_GET(CLK_TSADC_TSEN_DIV_MASK, con);
@@ -509,14 +504,14 @@ static ulong rk3506_tsadc_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	case CLK_TSADC_TSEN:
 		div = DIV_ROUND_UP(OSC_HZ, rate);
 		assert(div - 1 <= 7);
-		rk_clrsetreg(RK3506_CLKSEL_CON(61), CLK_TSADC_TSEN_DIV_MASK,
-			     FIELD_PREP(CLK_TSADC_TSEN_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_TSADC_TSEN_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(61));
 		break;
 	case CLK_TSADC:
 		div = DIV_ROUND_UP(OSC_HZ, rate);
 		assert(div - 1 <= 255);
-		rk_clrsetreg(RK3506_CLKSEL_CON(61), CLK_TSADC_DIV_MASK,
-			     FIELD_PREP(CLK_TSADC_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_TSADC_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(61));
 		break;
 	default:
 		return -ENOENT;
@@ -581,22 +576,19 @@ static ulong rk3506_i2c_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 
 	switch (clk_id) {
 	case CLK_I2C0:
-		rk_clrsetreg(RK3506_CLKSEL_CON(32),
-			     CLK_I2C0_SEL_MASK | CLK_I2C0_DIV_MASK,
-			     FIELD_PREP(CLK_I2C0_SEL_MASK, sel) |
-			     FIELD_PREP(CLK_I2C0_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_I2C0_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(CLK_I2C0_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(32));
 		break;
 	case CLK_I2C1:
-		rk_clrsetreg(RK3506_CLKSEL_CON(32),
-			     CLK_I2C1_SEL_MASK | CLK_I2C1_DIV_MASK,
-			     FIELD_PREP(CLK_I2C1_SEL_MASK, sel) |
-			     FIELD_PREP(CLK_I2C1_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_I2C1_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(CLK_I2C1_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(32));
 		break;
 	case CLK_I2C2:
-		rk_clrsetreg(RK3506_CLKSEL_CON(33),
-			     CLK_I2C2_SEL_MASK | CLK_I2C2_DIV_MASK,
-			     FIELD_PREP(CLK_I2C2_SEL_MASK, sel) |
-			     FIELD_PREP(CLK_I2C2_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_I2C2_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(CLK_I2C2_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(33));
 		break;
 	default:
 		return -ENOENT;
@@ -645,8 +637,8 @@ static ulong rk3506_pwm_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	case CLK_PWM0:
 		div = DIV_ROUND_UP(priv->gpll_div_100mhz, rate);
 		assert(div - 1 <= 15);
-		rk_clrsetreg(RK3506_PMU_CLKSEL_CON(0), CLK_PWM0_DIV_MASK,
-			     FIELD_PREP(CLK_PWM0_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_PWM0_DIV_MASK, div - 1),
+		       RK3506_PMU_CLKSEL_CON(0));
 		break;
 	case CLK_PWM1:
 		if (priv->v0pll_div_hz % rate == 0) {
@@ -660,10 +652,9 @@ static ulong rk3506_pwm_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 			div = DIV_ROUND_UP(priv->gpll_div_hz, rate);
 		}
 		assert(div - 1 <= 15);
-		rk_clrsetreg(RK3506_CLKSEL_CON(33),
-			     CLK_PWM1_SEL_MASK | CLK_PWM1_DIV_MASK,
-			     FIELD_PREP(CLK_PWM1_SEL_MASK, sel) |
-			     FIELD_PREP(CLK_PWM1_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_PWM1_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(CLK_PWM1_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(33));
 		break;
 	default:
 		return -ENOENT;
@@ -728,16 +719,14 @@ static ulong rk3506_spi_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 
 	switch (clk_id) {
 	case CLK_SPI0:
-		rk_clrsetreg(RK3506_CLKSEL_CON(34),
-			     CLK_SPI0_SEL_MASK | CLK_SPI0_DIV_MASK,
-			     FIELD_PREP(CLK_SPI0_SEL_MASK, sel) |
-			     FIELD_PREP(CLK_SPI0_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_SPI0_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(CLK_SPI0_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(34));
 		break;
 	case CLK_SPI1:
-		rk_clrsetreg(RK3506_CLKSEL_CON(34),
-			     CLK_SPI1_SEL_MASK | CLK_SPI1_DIV_MASK,
-			     FIELD_PREP(CLK_SPI1_SEL_MASK, sel) |
-			     FIELD_PREP(CLK_SPI1_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_SPI1_SEL_MASK, sel) |
+		       FIELD_PREP_WM16(CLK_SPI1_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(34));
 		break;
 	default:
 		return -ENOENT;
@@ -771,7 +760,7 @@ static ulong rk3506_fspi_get_rate(struct rk3506_clk_priv *priv)
 
 static ulong rk3506_fspi_set_rate(struct rk3506_clk_priv *priv, ulong rate)
 {
-	int div, sel;
+	u32 div, sel;
 
 	if (OSC_HZ % rate == 0) {
 		sel = SCLK_FSPI_SEL_24M;
@@ -788,10 +777,9 @@ static ulong rk3506_fspi_set_rate(struct rk3506_clk_priv *priv, ulong rate)
 	}
 	assert(div - 1 <= 31);
 
-	rk_clrsetreg(RK3506_CLKSEL_CON(50),
-		     SCLK_FSPI_SEL_MASK | SCLK_FSPI_DIV_MASK,
-		     FIELD_PREP(SCLK_FSPI_SEL_MASK, sel) |
-		     FIELD_PREP(SCLK_FSPI_DIV_MASK, div - 1));
+	writel(FIELD_PREP_WM16(SCLK_FSPI_SEL_MASK, sel) |
+	       FIELD_PREP_WM16(SCLK_FSPI_DIV_MASK, div - 1),
+	       RK3506_CLKSEL_CON(50));
 
 	return rk3506_fspi_get_rate(priv);
 }
@@ -821,7 +809,7 @@ static ulong rk3506_vop_dclk_get_rate(struct rk3506_clk_priv *priv)
 
 static ulong rk3506_vop_dclk_set_rate(struct rk3506_clk_priv *priv, ulong rate)
 {
-	int div, sel;
+	u32 div, sel;
 
 	if (OSC_HZ % rate == 0) {
 		sel = DCLK_VOP_SEL_24M;
@@ -838,10 +826,9 @@ static ulong rk3506_vop_dclk_set_rate(struct rk3506_clk_priv *priv, ulong rate)
 	}
 	assert(div - 1 <= 255);
 
-	rk_clrsetreg(RK3506_CLKSEL_CON(60),
-		     DCLK_VOP_SEL_MASK | DCLK_VOP_DIV_MASK,
-		     FIELD_PREP(DCLK_VOP_SEL_MASK, sel) |
-		     FIELD_PREP(DCLK_VOP_DIV_MASK, div - 1));
+	writel(FIELD_PREP_WM16(DCLK_VOP_SEL_MASK, sel) |
+	       FIELD_PREP_WM16(DCLK_VOP_DIV_MASK, div - 1),
+	       RK3506_CLKSEL_CON(60));
 
 	return rk3506_vop_dclk_get_rate(priv);
 }
@@ -876,13 +863,13 @@ static ulong rk3506_mac_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	case CLK_MAC0:
 	case CLK_MAC1:
 		div = DIV_ROUND_UP(priv->gpll_hz, rate);
-		rk_clrsetreg(RK3506_CLKSEL_CON(50), CLK_MAC_DIV_MASK,
-			     FIELD_PREP(CLK_MAC_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_MAC_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(50));
 		break;
 	case CLK_MAC_OUT:
 		div = DIV_ROUND_UP(priv->gpll_hz, rate);
-		rk_clrsetreg(RK3506_PMU_CLKSEL_CON(0), CLK_MAC_OUT_DIV_MASK,
-			     FIELD_PREP(CLK_MAC_OUT_DIV_MASK, div - 1));
+		writel(FIELD_PREP_WM16(CLK_MAC_OUT_DIV_MASK, div - 1),
+		       RK3506_PMU_CLKSEL_CON(0));
 		break;
 	default:
 		return -ENOENT;
@@ -1094,16 +1081,14 @@ static void rk3506_clk_init(struct rk3506_clk_priv *priv)
 static void rk3506_clk_init_xpl(void)
 {
 	/* Init pka crypto rate, sel=v0pll, div=3 */
-	rk_clrsetreg(RK3506_SCRU_BASE + 0x0010,
-		     CLK_PKA_CRYPTO_SEL_MASK | CLK_PKA_CRYPTO_DIV_MASK,
-		     FIELD_PREP(CLK_PKA_CRYPTO_SEL_MASK, CLK_PKA_CRYPTO_SEL_V0PLL) |
-		     FIELD_PREP(CLK_PKA_CRYPTO_DIV_MASK, 3));
+	writel(FIELD_PREP_WM16(CLK_PKA_CRYPTO_SEL_MASK, CLK_PKA_CRYPTO_SEL_V0PLL) |
+	       FIELD_PREP_WM16(CLK_PKA_CRYPTO_DIV_MASK, 3),
+	       RK3506_SCRU_BASE + 0x0010);
 
 	/* Change clk core src rate, sel=gpll, div=3 */
-	rk_clrsetreg(RK3506_CLKSEL_CON(15),
-		     CLK_CORE_SRC_SEL_MASK | CLK_CORE_SRC_DIV_MASK,
-		     FIELD_PREP(CLK_CORE_SRC_SEL_MASK, CLK_CORE_SRC_SEL_GPLL) |
-		     FIELD_PREP(CLK_CORE_SRC_DIV_MASK, 3));
+	writel(FIELD_PREP_WM16(CLK_CORE_SRC_SEL_MASK, CLK_CORE_SRC_SEL_GPLL) |
+	       FIELD_PREP_WM16(CLK_CORE_SRC_DIV_MASK, 3),
+	       RK3506_CLKSEL_CON(15));
 }
 
 static int rk3506_clk_probe(struct udevice *dev)
