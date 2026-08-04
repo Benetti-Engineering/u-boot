@@ -6,4 +6,3 @@
 
 obj-y += clk_rk3568.o
 obj-y += rk3568.o
-obj-y += syscon_rk3568.o
