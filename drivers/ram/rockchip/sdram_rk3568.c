@@ -3,7 +3,6 @@
  * (C) Copyright 2021 Rockchip Electronics Co., Ltd.
  */
 
-#include <config.h>
 #include <dm.h>
 #include <ram.h>
 #include <syscon.h>
@@ -11,28 +10,13 @@
 #include <asm/arch-rockchip/grf_rk3568.h>
 #include <asm/arch-rockchip/sdram.h>
 
-struct dram_info {
-	struct ram_info info;
-	struct rk3568_pmugrf *pmugrf;
-};
-
-static int rk3568_dmc_probe(struct udevice *dev)
-{
-	struct dram_info *priv = dev_get_priv(dev);
-
-	priv->pmugrf = syscon_get_first_range(ROCKCHIP_SYSCON_PMUGRF);
-	priv->info.base = CFG_SYS_SDRAM_BASE;
-	priv->info.size =
-		rockchip_sdram_size((phys_addr_t)&priv->pmugrf->pmu_os_reg2);
-
-	return 0;
-}
-
 static int rk3568_dmc_get_info(struct udevice *dev, struct ram_info *info)
 {
-	struct dram_info *priv = dev_get_priv(dev);
+	struct rk3568_pmugrf *pmugrf;
 
-	*info = priv->info;
+	pmugrf = syscon_get_first_range(ROCKCHIP_SYSCON_PMUGRF);
+	info->base = CFG_SYS_SDRAM_BASE;
+	info->size = rockchip_sdram_size((phys_addr_t)&pmugrf->pmu_os_reg2);
 
 	return 0;
 }
@@ -51,6 +35,4 @@ U_BOOT_DRIVER(dmc_rk3568) = {
 	.id = UCLASS_RAM,
 	.of_match = rk3568_dmc_ids,
 	.ops = &rk3568_dmc_ops,
-	.probe = rk3568_dmc_probe,
-	.priv_auto = sizeof(struct dram_info),
 };
