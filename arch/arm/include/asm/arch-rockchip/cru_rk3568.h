@@ -35,7 +35,6 @@ struct rk3568_clk_info {
 	bool is_cru;
 };
 
-/* Private data for the clock driver - used by rockchip_get_cru() */
 struct rk3568_pmuclk_priv {
 	struct rk3568_pmucru *pmucru;
 	ulong ppll_hz;
@@ -119,8 +118,10 @@ struct pll_rate_table {
 	unsigned int frac;
 };
 
-#define RK3568_PMU_MODE			0x80
+#define RK3568_PMU_CRU_BASE		0xfdd00000
 #define RK3568_PMU_PLL_CON(x)		((x) * 0x4)
+#define RK3568_PMU_MODE			0x80
+#define RK3568_CRU_BASE			0xfdd20000
 #define RK3568_PLL_CON(x)		((x) * 0x4)
 #define RK3568_MODE_CON			0xc0
 
