@@ -5,16 +5,15 @@
 
 #include <dm.h>
 #include <ram.h>
-#include <syscon.h>
-#include <asm/arch-rockchip/clock.h>
 #include <asm/arch-rockchip/grf_rk3568.h>
 #include <asm/arch-rockchip/sdram.h>
 
+#define PMUGRF_BASE			0xfdc20000
+
 static int rk3568_dmc_get_info(struct udevice *dev, struct ram_info *info)
 {
-	struct rk3568_pmugrf *pmugrf;
+	struct rk3568_pmugrf * const pmugrf = (void *)PMUGRF_BASE;
 
-	pmugrf = syscon_get_first_range(ROCKCHIP_SYSCON_PMUGRF);
 	info->base = CFG_SYS_SDRAM_BASE;
 	info->size = rockchip_sdram_size((phys_addr_t)&pmugrf->pmu_os_reg2);
 
