@@ -614,6 +614,7 @@ config ROCKCHIP_RV1106
 	bool "Support Rockchip RV1106/RV1103"
 	select CPU_V7A
 	select SUPPORT_SPL
+	select SUPPORT_TPL
 	select SPL
 	select CLK
 	select PINCTRL
@@ -651,6 +652,9 @@ config ROCKCHIP_RV1106
 	imply SPL_SYSCON
 	imply SYS_ARCH_TIMER
 	imply SYSRESET
+	imply TPL_HAVE_INIT_STACK if TPL
+	imply TPL_RAM if TPL
+	imply TPL_ROCKCHIP_COMMON_BOARD if TPL
 	help
 	  The Rockchip RV1106/RV1103 is a ARM-based SoC with a Cortex-A7 core.
 

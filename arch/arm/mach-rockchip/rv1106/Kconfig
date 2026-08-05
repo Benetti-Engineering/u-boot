@@ -9,6 +9,18 @@ config ROCKCHIP_STIMER_BASE
 config SYS_SOC
 	default "rv1106"
 
+config TPL_TEXT_BASE
+	default 0xff6c1000
+
+config TPL_MAX_SIZE
+	default 0x3f000
+
+config TPL_STACK
+	default 0xff700000
+
+config TPL_SYS_MALLOC_F_LEN
+	default 0x200
+
 config SYS_CONFIG_NAME
 	default "rv1106_common"
 

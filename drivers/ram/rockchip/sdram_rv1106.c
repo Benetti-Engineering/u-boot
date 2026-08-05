@@ -8,6 +8,15 @@
 #define PMU_GRF_BASE			0xff020000
 #define OS_REG2_REG			0x0208
 
+#if IS_ENABLED(CONFIG_TPL_BUILD) && !CONFIG_IS_ENABLED(DM)
+
+int sdram_init(void)
+{
+	return -ENOSYS;
+}
+
+#else
+
 static int rv1106_dmc_get_info(struct udevice *dev, struct ram_info *info)
 {
 	info->base = CFG_SYS_SDRAM_BASE;
@@ -31,3 +40,5 @@ U_BOOT_DRIVER(rockchip_rv1106_dmc) = {
 	.of_match = rv1106_dmc_ids,
 	.ops = &rv1106_dmc_ops,
 };
+
+#endif
