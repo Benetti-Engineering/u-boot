@@ -74,7 +74,7 @@ struct rk3576_cru {
 	unsigned int glb_cnt_th;/* Address Offset: 0x0c00 */
 	unsigned int glb_rst_st;/* Address Offset: 0x0c04 */
 	unsigned int glb_srst_fst;/* Address Offset: 0x0c08 */
-	unsigned int glb_srsr_snd; /* Address Offset: 0x0c0c */
+	unsigned int glb_srst_snd; /* Address Offset: 0x0c0c */
 	unsigned int glb_rst_con;/* Address Offset: 0x0c10 */
 	unsigned int reserved5[43];/* Address Offset: 0x0c14 */
 	unsigned int smoth_divfree_con[3];/* Address Offset: 0x0cc0 */
