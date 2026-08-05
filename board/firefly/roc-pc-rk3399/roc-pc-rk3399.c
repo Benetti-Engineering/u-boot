@@ -13,7 +13,7 @@
 #include <asm/global_data.h>
 #include <asm/io.h>
 
-#include <asm/arch-rockchip/cru.h>
+#include <asm/arch-rockchip/cru_rk3399.h>
 #include <asm/arch-rockchip/gpio.h>
 #include <asm/arch-rockchip/grf_rk3399.h>
 
@@ -28,6 +28,8 @@ DECLARE_GLOBAL_DATA_PTR;
 #define PMUGRF_BASE	0xff320000
 #define GPIO0_BASE	0xff720000
 
+#define GLB_POR_RST	0x0
+
 /**
  * LED setup for roc-rk3399-pc
  *
@@ -39,6 +41,7 @@ DECLARE_GLOBAL_DATA_PTR;
  */
 void led_setup(void)
 {
+	struct rockchip_cru * const cru = (void *)RK3399_CRU_BASE;
 	struct rockchip_gpio_regs * const gpio0 = (void *)GPIO0_BASE;
 	struct rk3399_pmugrf_regs * const pmugrf = (void *)PMUGRF_BASE;
 	bool press_pwr_key = false;
@@ -50,7 +53,7 @@ void led_setup(void)
 			press_pwr_key = true;
 	}
 
-	if (press_pwr_key && !strcmp(get_reset_cause(), "POR")) {
+	if (press_pwr_key && readl(&cru->glb_rst_st) == GLB_POR_RST) {
 		spl_gpio_output(gpio0, GPIO(BANK_A, 2), 1);
 
 		spl_gpio_set_pull(&pmugrf->gpio0_p, GPIO(BANK_A, 5),
