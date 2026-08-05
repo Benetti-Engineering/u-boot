@@ -9,6 +9,21 @@ config ROCKCHIP_STIMER_BASE
 config SYS_SOC
 	default "rv1126b"
 
+config TPL_LDSCRIPT
+	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
+
+config TPL_TEXT_BASE
+	default 0x3ffb1000
+
+config TPL_MAX_SIZE
+	default 0xf000
+
+config TPL_STACK
+	default 0x3ffc0000
+
+config TPL_SYS_MALLOC_F_LEN
+	default 0x200
+
 config SYS_CONFIG_NAME
 	default "rv1126b_common"
 

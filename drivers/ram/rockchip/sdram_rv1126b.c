@@ -8,6 +8,15 @@
 #define PMU_GRF_BASE			0x20130000
 #define OS_REG2_REG			0x0208
 
+#if IS_ENABLED(CONFIG_TPL_BUILD) && !CONFIG_IS_ENABLED(DM)
+
+int sdram_init(void)
+{
+	return -ENOSYS;
+}
+
+#else
+
 static int rv1126b_dmc_get_info(struct udevice *dev, struct ram_info *info)
 {
 	info->size = rockchip_sdram_size(PMU_GRF_BASE + OS_REG2_REG);
@@ -35,3 +44,5 @@ U_BOOT_DRIVER(rockchip_rv1126b_dmc) = {
 	.of_match = rv1126b_dmc_ids,
 	.ops = &rv1126b_dmc_ops,
 };
+
+#endif

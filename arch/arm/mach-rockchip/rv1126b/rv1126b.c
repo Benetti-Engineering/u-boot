@@ -7,11 +7,21 @@
 #include <misc.h>
 #include <asm/armv8/mmu.h>
 #include <asm/arch-rockchip/bootrom.h>
+#include <asm/arch-rockchip/cru_rv1126b.h>
 #include <asm/io.h>
 #include <linux/hw_bitfield.h>
 
 #define PERI_GRF_BASE			0x20110000
 #define USB3DRD_CON1			0x003c
+
+#define GPIO0_IOC_BASE			0x201a0000
+#define GPIO0B_IOMUX_SEL_0_REG		0x0008
+#define GPIO0B3_SEL_MASK		GENMASK(15, 12)
+#define GPIO0B_IOMUX_SEL_1_REG		0x000c
+#define GPIO0B4_SEL_MASK		GENMASK(3, 0)
+#define GPIO0B_PULL_REG			0x0200
+#define GPIO0B4_PULL_MASK		GENMASK(9, 8)
+#define GPIO0B3_PULL_MASK		GENMASK(7, 6)
 
 #define SYS_SGRF_BASE			0x20220000
 #define AHB_SECURE_SGRF_CON		0x0014
@@ -73,6 +83,26 @@ struct mm_region *mem_map = rv1126b_mem_map;
 
 void board_debug_uart_init(void)
 {
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
+
+	/* sclk_uart0_sel=osc */
+	writel(FIELD_PREP_WM16(SCLK_UART0_SEL_MASK, SCLK_UART0_SEL_24M),
+	       RV1126B_PMU_CLKSEL_CON(3));
+	/* sclk_uart0_src_sel=osc sclk_uart0_src_div=0 */
+	writel(FIELD_PREP_WM16(SCLK_UART0_SRC_SEL_MASK, SCLK_UART_SEL_24M) |
+	       FIELD_PREP_WM16(SCLK_UART0_SRC_DIV_MASK, 0),
+	       RV1126B_CLKSEL_CON(12));
+	/* gpio0b3_sel=uart0_tx_m2 */
+	writel(FIELD_PREP_WM16(GPIO0B3_SEL_MASK, 1),
+	       GPIO0_IOC_BASE + GPIO0B_IOMUX_SEL_0_REG);
+	/* gpio0b4_sel=uart0_rx_m2 */
+	writel(FIELD_PREP_WM16(GPIO0B4_SEL_MASK, 1),
+	       GPIO0_IOC_BASE + GPIO0B_IOMUX_SEL_1_REG);
+	/* gpio0b4_pull=up gpio0b3_pull=up */
+	writel(FIELD_PREP_WM16(GPIO0B4_PULL_MASK, 1) |
+	       FIELD_PREP_WM16(GPIO0B3_PULL_MASK, 1),
+	       GPIO0_IOC_BASE + GPIO0B_PULL_REG);
 }
 
 int arch_cpu_init(void)
