@@ -195,6 +195,21 @@ void rk3288_clk_configure_cpu(struct rockchip_cru *cru, struct rk3288_grf *grf);
 int rockchip_get_clk(struct udevice **devp);
 
 /*
+ * rockchip_sysreset_bind() - Bind system reset device as child of clock device
+ *
+ * @pdev: clock udevice
+ * @cru_base: base address of the clock/reset unit registers
+ * @glb_rst_st: offset of the global reset state register
+ * @glb_srst_fst: offset of the first global software reset register
+ * @glb_srst_snd: offset of the second global software reset register
+ * Return: 0 success, or error value
+ */
+int rockchip_sysreset_bind(struct udevice *pdev,
+			   unsigned long cru_base,
+			   unsigned int glb_rst_st,
+			   unsigned int glb_srst_fst,
+			   unsigned int glb_srst_snd);
+/*
  * rockchip_reset_bind() - Bind soft reset device as child of clock device
  *
  * @pdev: clock udevice
