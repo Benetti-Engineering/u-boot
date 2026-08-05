@@ -6,8 +6,17 @@
 #include <dm.h>
 #include <misc.h>
 #include <asm/arch-rockchip/bootrom.h>
+#include <asm/arch-rockchip/cru_rv1103b.h>
 #include <asm/io.h>
 #include <linux/hw_bitfield.h>
+
+#define PMUIO0_IOC_BASE			0x201b0000
+#define GPIO0A_IOMUX_SEL_1_REG		0x0004
+#define GPIO0A6_SEL_MASK		GENMASK(11, 8)
+#define GPIO0A5_SEL_MASK		GENMASK(7, 4)
+#define GPIO0A_PULL_REG			0x0200
+#define GPIO0A6_PULL_MASK		GENMASK(13, 12)
+#define GPIO0A5_PULL_MASK		GENMASK(11, 10)
 
 #define SYS_SGRF_BASE			0x20250000
 #define FIREWALL_CON0			0x0020
@@ -26,6 +35,20 @@ const char * const boot_devices[BROM_LAST_BOOTSOURCE + 1] = {
 
 void board_debug_uart_init(void)
 {
+	if (!IS_ENABLED(CONFIG_TPL_BUILD))
+		return;
+
+	/* sclk_uart0_src_sel=osc */
+	writel(FIELD_PREP_WM16(CLK_UART0_SEL_MASK, CLK_UART_SEL_24M),
+	       RV1103B_CLKSEL_CON(32));
+	/* gpio0a6_sel=uart0_rx_m0 gpio0a5_sel=uart0_tx_m0 */
+	writel(FIELD_PREP_WM16(GPIO0A6_SEL_MASK, 1) |
+	       FIELD_PREP_WM16(GPIO0A5_SEL_MASK, 1),
+	       PMUIO0_IOC_BASE + GPIO0A_IOMUX_SEL_1_REG);
+	/* gpio0a6_pull=up gpio0a5_pull=up */
+	writel(FIELD_PREP_WM16(GPIO0A6_PULL_MASK, 1) |
+	       FIELD_PREP_WM16(GPIO0A5_PULL_MASK, 1),
+	       PMUIO0_IOC_BASE + GPIO0A_PULL_REG);
 }
 
 int arch_cpu_init(void)
