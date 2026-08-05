@@ -2942,26 +2942,18 @@ static int rk3568_clk_ofdata_to_platdata(struct udevice *dev)
 static int rk3568_clk_bind(struct udevice *dev)
 {
 	int ret;
-	struct udevice *sys_child;
-	struct sysreset_reg *priv;
 
 	/* Ensure clocks are initialized after bind in SPL build */
 	if (IS_ENABLED(CONFIG_SPL_BUILD))
 		dev_or_flags(dev, DM_FLAG_PROBE_AFTER_BIND);
 
 	/* The reset driver does not have a device node, so bind it here */
-	ret = device_bind_driver(dev, "rockchip_sysreset", "sysreset",
-				 &sys_child);
-	if (ret) {
+	ret = rockchip_sysreset_bind(dev, RK3568_CRU_BASE,
+				     offsetof(struct rk3568_cru, glb_rst_st),
+				     offsetof(struct rk3568_cru, glb_srst_fst),
+				     offsetof(struct rk3568_cru, glb_srst_snd));
+	if (ret)
 		debug("Warning: No sysreset driver: ret=%d\n", ret);
-	} else {
-		priv = malloc(sizeof(struct sysreset_reg));
-		priv->glb_srst_fst_value = offsetof(struct rk3568_cru,
-						    glb_srst_fst);
-		priv->glb_srst_snd_value = offsetof(struct rk3568_cru,
-						    glb_srsr_snd);
-		dev_set_priv(sys_child, priv);
-	}
 
 #if CONFIG_IS_ENABLED(RESET_ROCKCHIP)
 	ret = offsetof(struct rk3568_cru, softrst_con[0]);
