@@ -5,4 +5,3 @@
 #
 
 obj-y += rk3576.o
-obj-y += clk_rk3576.o
