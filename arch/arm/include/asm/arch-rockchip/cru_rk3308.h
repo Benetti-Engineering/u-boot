@@ -24,6 +24,7 @@
 #define AUDIO_HCLK_HZ	100000000
 #define AUDIO_PCLK_HZ	100000000
 
+#define RK3308_CRU_BASE		0xff500000
 #define RK3308_PLL_CON(x)	((x) * 0x4)
 #define RK3308_MODE_CON		0xa0
 
