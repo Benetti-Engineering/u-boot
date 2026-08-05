@@ -59,6 +59,8 @@ check_member(rk3328_cru, sdmmc_ext_con[1], 0x39c);
 
 #define PWM_CLOCK_HZ    (74 * MHz)
 
+#define RK3328_CRU_BASE			0xff440000
+
 enum apll_frequencies {
 	APLL_816_MHZ,
 	APLL_600_MHZ,
