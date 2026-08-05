@@ -1485,22 +1485,14 @@ static int px30_clk_of_to_plat(struct udevice *dev)
 static int px30_clk_bind(struct udevice *dev)
 {
 	int ret;
-	struct udevice *sys_child;
-	struct sysreset_reg *priv;
 
 	/* The reset driver does not have a device node, so bind it here */
-	ret = device_bind_driver(dev, "rockchip_sysreset", "sysreset",
-				 &sys_child);
-	if (ret) {
+	ret = rockchip_sysreset_bind(dev, PX30_CRU_BASE,
+				     offsetof(struct px30_cru, glb_rst_st),
+				     offsetof(struct px30_cru, glb_srst_fst),
+				     offsetof(struct px30_cru, glb_srst_snd));
+	if (ret)
 		debug("Warning: No sysreset driver: ret=%d\n", ret);
-	} else {
-		priv = malloc(sizeof(struct sysreset_reg));
-		priv->glb_srst_fst_value = offsetof(struct px30_cru,
-						    glb_srst_fst);
-		priv->glb_srst_snd_value = offsetof(struct px30_cru,
-						    glb_srst_snd);
-		dev_set_priv(sys_child, priv);
-	}
 
 #if CONFIG_IS_ENABLED(RESET_ROCKCHIP)
 	ret = offsetof(struct px30_cru, softrst_con[0]);
