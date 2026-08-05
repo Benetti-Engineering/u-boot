@@ -87,7 +87,7 @@ struct rk3568_cru {
 	unsigned int misc_con[3];/* Address Offset: 0x00C4 */
 	unsigned int glb_cnt_th;/* Address Offset: 0x00D0 */
 	unsigned int glb_srst_fst;/* Address Offset: 0x00D4 */
-	unsigned int glb_srsr_snd; /* Address Offset: 0x00D8 */
+	unsigned int glb_srst_snd; /* Address Offset: 0x00D8 */
 	unsigned int glb_rst_con;/* Address Offset: 0x00DC */
 	unsigned int glb_rst_st;/* Address Offset: 0x00E0 */
 	unsigned int reserved0[7];/* Address Offset: 0x00E4 */
