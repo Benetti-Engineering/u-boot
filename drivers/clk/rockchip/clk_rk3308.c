@@ -1179,22 +1179,14 @@ static int rk3308_clk_of_to_plat(struct udevice *dev)
 static int rk3308_clk_bind(struct udevice *dev)
 {
 	int ret;
-	struct udevice *sys_child;
-	struct sysreset_reg *priv;
 
 	/* The reset driver does not have a device node, so bind it here */
-	ret = device_bind_driver(dev, "rockchip_sysreset", "sysreset",
-				 &sys_child);
-	if (ret) {
+	ret = rockchip_sysreset_bind(dev, RK3308_CRU_BASE,
+				     offsetof(struct rk3308_cru, glb_rst_st),
+				     offsetof(struct rk3308_cru, glb_srst_fst),
+				     offsetof(struct rk3308_cru, glb_srst_snd));
+	if (ret)
 		debug("Warning: No sysreset driver: ret=%d\n", ret);
-	} else {
-		priv = malloc(sizeof(struct sysreset_reg));
-		priv->glb_srst_fst_value = offsetof(struct rk3308_cru,
-						    glb_srst_fst);
-		priv->glb_srst_snd_value = offsetof(struct rk3308_cru,
-						    glb_srst_snd);
-		dev_set_priv(sys_child, priv);
-	}
 
 #if CONFIG_IS_ENABLED(RESET_ROCKCHIP)
 	ret = offsetof(struct rk3308_cru, softrst_con[0]);
