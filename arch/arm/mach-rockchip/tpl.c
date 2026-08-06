@@ -21,9 +21,7 @@
 #include <timestamp.h>
 #endif
 
-__weak void tpl_board_init(void)
-{
-}
+__weak void tpl_board_init(void);
 
 void board_init_f(ulong dummy)
 {
