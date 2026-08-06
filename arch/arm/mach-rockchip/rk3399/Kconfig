@@ -145,7 +145,7 @@ config TPL_LDSCRIPT
 	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
 
 config TPL_STACK
-	default 0xff8effff
+	default 0xff8f0000
 
 config TPL_TEXT_BASE
 	default 0xff8c2000
