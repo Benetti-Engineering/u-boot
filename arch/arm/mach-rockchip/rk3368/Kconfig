@@ -49,7 +49,7 @@ config SPL_STACK_R_ADDR
 	default 0x04000000
 
 config TPL_STACK
-	default 0xff8cffff
+	default 0xff8d0000
 
 config TPL_TEXT_BASE
 	default 0xff8c1000
