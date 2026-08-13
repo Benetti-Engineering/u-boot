@@ -3,3 +3,9 @@ M:	Jonas Karlman <jonas@kwiboo.se>
 S:	Maintained
 N:	rv1106-generic
 F:	configs/generic-rv1106_defconfig
+
+LUCKFOX-PICO-RV1103
+M:	Jonas Karlman <jonas@kwiboo.se>
+S:	Maintained
+N:	rv1103-luckfox-pico
+F:	configs/luckfox-pico-rv1103_defconfig

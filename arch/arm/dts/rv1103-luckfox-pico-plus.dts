@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+/dts-v1/;
+#include "rv1103-luckfox-pico.dtsi"
+
+/ {
+	model = "Luckfox Pico Plus";
+	compatible = "luckfox,pico-plus", "luckfox,pico", "rockchip,rv1103";
+
+	aliases {
+		ethernet0 = &gmac;
+	};
+};
+
+&gmac {
+	status = "okay";
+};

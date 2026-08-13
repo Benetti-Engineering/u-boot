@@ -200,6 +200,7 @@ List of mainline supported Rockchip boards:
 
 * rv1106
      - Generic RV1106/RV1103 (generic-rv1106)
+     - Luckfox Pico (luckfox-pico-rv1103)
 
 * rv1108
      - Rockchip Evb-rv1108 (evb-rv1108)
