@@ -37,6 +37,7 @@ struct rockchip_platform_data {
 	const struct rk_gmac_ops *ops;
 	int id;
 	bool clock_input;
+	bool integrated_phy;
 	struct regmap *grf;
 	struct regmap *php_grf;
 };
@@ -902,6 +903,7 @@ static int eqos_probe_resources_rk(struct udevice *dev)
 	struct eqos_priv *eqos = dev_get_priv(dev);
 	struct eth_pdata *pdata = dev_get_plat(dev);
 	struct rockchip_platform_data *data;
+	struct ofnode_phandle_args args;
 	const char *clock_in_out;
 	int reset_flags = GPIOD_IS_OUT | GPIOD_IS_OUT_ACTIVE;
 	int ret;
@@ -981,6 +983,11 @@ static int eqos_probe_resources_rk(struct udevice *dev)
 		data->clock_input = true;
 	else
 		data->clock_input = false;
+
+	ret = dev_read_phandle_with_args(dev, "phy-handle", NULL, 0, 0, &args);
+	if (!ret)
+		data->integrated_phy = ofnode_read_bool(args.node,
+							"phy-is-integrated");
 
 	/* snps,reset props are deprecated, do bare minimum to support them */
 	if (dev_read_bool(dev, "snps,reset-active-low"))
