@@ -1,0 +1,311 @@
+/* SPDX-License-Identifier: (GPL-2.0-only OR MIT) */
+/*
+ * Copyright (c) 2025 Rockchip Electronics Co., Ltd.
+ * Author: Elaine Zhang <zhangqing@rock-chips.com>
+ */
+
+#ifndef _DT_BINDINGS_RESET_ROCKCHIP_RK3538_H
+#define _DT_BINDINGS_RESET_ROCKCHIP_RK3538_H
+
+/* TOPCRU-->SOFTRST_CON00 */
+#define SRST_P_CRU			0
+#define SRST_P_CRU_BIU			1
+#define SRST_P_CORE_PVTPLL0		2
+#define SRST_P_CORE_PVTPLL1		3
+#define SRST_P_CORE_DSU_PVTPLL		4
+#define SRST_REF_PVTPLL0_CORE		5
+#define SRST_REF_PVTPLL1_CORE		6
+#define SRST_REF_DSU_PVTPLL_CORE	7
+#define SRST_NCORERESET0		8
+#define SRST_NCORERESET1		9
+#define SRST_NCORERESET2		10
+#define SRST_NCORERESET3		11
+#define SRST_NCPUPORESET0		12
+#define SRST_NCPUPORESET1		13
+#define SRST_NCPUPORESET2		14
+#define SRST_NCPUPORESET3		15
+
+/* TOPCRU-->SOFTRST_CON01 */
+#define SRST_NSRESET			16
+#define SRST_NSPORESET			17
+#define SRST_P_CORE_BIU			18
+#define SRST_H_CORE_BIU			19
+#define SRST_A_CORE_BIU			20
+#define SRST_NATRESET			21
+#define SRST_NGICRESET			22
+#define SRST_NPERIPHRESET		23
+#define SRST_NPRESET			24
+#define SRST_P_DBG			25
+#define SRST_P_DBG_DAPLITE		26
+#define SRST_DAP			27
+#define SRST_JTAG			28
+#define SRST_P_CORE_GRF			29
+
+/* GPUCRU-->SOFTRST_CON00 */
+#define SRST_REF_PVTPLL_GPU		30
+#define SRST_P_GPU_PVTPLL		31
+#define SRST_P_GPU_BIU			32
+#define SRST_A_GPU_BIU			33
+#define SRST_SYS_GPU			34
+#define SRST_GPU			35
+#define SRST_PO_GPU_JTAG		36
+#define SRST_P_CRU_GPU			37
+#define SRST_P_GPU_GRF			38
+
+/* DDRCRU-->SOFTRST_CON00 */
+#define SRST_P_DDR_BIU			39
+#define SRST_P_DDRC			40
+#define SRST_P_DDRMON			41
+#define SRST_TIMER_DDRMON		42
+#define SRST_P_DDR_GRF			43
+#define SRST_P_CRU_DDR			44
+#define SRST_P_DDRPHY			45
+#define SRST_P_DMA2DDR			46
+#define SRST_DFI_SCRAMBLE_SHIFT		47
+
+/* SUBDDRCRU-->SOFTRST_CON00 */
+#define SRST_A_DDR_BIU			48
+#define SRST_A_DDRSCH0_CPU		49
+#define SRST_A_DDRSCH1_BUS		50
+#define SRST_A_DDRSCH2_VDEC		51
+#define SRST_A_DDRSCH3_VO		52
+#define SRST_CORE_DDRC			53
+#define SRST_DDRMON			54
+#define SRST_DFI_SCRAMBLE		55
+#define SRST_RS				56
+#define SRST_A_DMA2DDR			57
+#define SRST_A_SPLIT_DDRSCH0_CPU	58
+#define SRST_A_SPLIT_DDRSCH1_BUS	59
+#define SRST_A_SPLIT_DDRSCH2_VDEC	60
+#define SRST_A_SPLIT_DDRSCH3_VO		61
+#define SRST_DDRPHY			62
+#define SRST_A_DDR_BIU_SGRF		63
+
+/* VPUCRU-->SOFTRST_CON00 */
+#define SRST_P_VPU_BIU			64
+#define SRST_H_VPU_BIU			65
+#define SRST_A_VPU_BIU			66
+#define SRST_A_VPU			67
+#define SRST_H_VPU			68
+#define SRST_A_RKJPEG			69
+#define SRST_H_RKJPEG			70
+#define SRST_A_RGA			71
+#define SRST_H_RGA			72
+#define SRST_CORE_RGA			73
+#define SRST_A_VDPP			74
+#define SRST_H_VDPP			75
+#define SRST_CORE_VDPP			76
+#define SRST_P_CRU_VPU			77
+#define SRST_P_VPU_GRF			78
+
+/* BUSCRU-->SOFTRST_CON00 */
+#define SRST_P_BUS_BIU			79
+#define SRST_H_BUS_BIU			80
+#define SRST_A_BUS_BIU			81
+#define SRST_P_UART1			82
+#define SRST_S_UART1			83
+#define SRST_P_UART2			84
+#define SRST_S_UART2			85
+#define SRST_P_UART3			86
+#define SRST_S_UART3			87
+#define SRST_P_UART4			88
+#define SRST_S_UART4			89
+#define SRST_P_UART5			90
+#define SRST_S_UART5			91
+#define SRST_P_I2C1			92
+#define SRST_I2C1			93
+#define SRST_P_I2C2			94
+
+/* BUSCRU-->SOFTRST_CON01 */
+#define SRST_I2C2			95
+#define SRST_P_I2C3			96
+#define SRST_I2C3			97
+#define SRST_P_I2C4			98
+#define SRST_I2C4			99
+#define SRST_P_I2C5			100
+#define SRST_I2C5			101
+#define SRST_P_RKDMA			102
+#define SRST_A_RKDMA			103
+#define SRST_P_PWM1			104
+#define SRST_PWM1			105
+#define SRST_H_RKSP			106
+#define SRST_A_RKSP			107
+#define SRST_H_SAI1			108
+#define SRST_M_SAI1			109
+#define SRST_H_SPDIF_TX			110
+
+/* BUSCRU-->SOFTRST_CON02 */
+#define SRST_M_SPDIF_TX			111
+#define SRST_H_PDM			112
+#define SRST_M_PDM			113
+#define SRST_A_GIC400			114
+#define SRST_P_INTMUX			115
+#define SRST_P_DCF			116
+#define SRST_A_DCF			117
+#define SRST_A_SPINLOCK			118
+#define SRST_P_SPI0			119
+#define SRST_SPI0			120
+#define SRST_P_WDT			121
+#define SRST_T_WDT			122
+#define SRST_P_TIMER			123
+
+/* BUSCRU-->SOFTRST_CON03 */
+#define SRST_TIMER0			124
+#define SRST_TIMER1			125
+#define SRST_TIMER2			126
+#define SRST_TIMER3			127
+#define SRST_TIMER4			128
+#define SRST_TIMER5			129
+#define SRST_P_GPIO6			130
+#define SRST_DB_GPIO6			131
+#define SRST_P_IOC_VCCIO6		132
+#define SRST_P_CRU_BUS			133
+#define SRST_P_SYS_GRF			134
+#define SRST_P_LBISTC			135
+
+/* RKVDECCRU-->SOFTRST_CON00 */
+#define SRST_REF_PVTPLL_RKVDEC		136
+#define SRST_P_RKVDEC_PVTPLL		137
+#define SRST_P_RKVDEC_BIU		138
+#define SRST_H_RKVDEC_BIU		139
+#define SRST_A_RKVDEC_BIU		140
+#define SRST_A_RKVDEC			141
+#define SRST_H_RKVDEC			142
+#define SRST_HEVC_CA_RKVDEC		143
+#define SRST_P_CRU_RKVDEC		144
+#define SRST_P_RKVDEC_GRF		145
+
+/* VOCRU-->SOFTRST_CON00 */
+#define SRST_P_VO_BIU			146
+#define SRST_A_VO_BIU			147
+#define SRST_A_VOL_BIU			148
+#define SRST_A_VOP			149
+#define SRST_H_VOP			150
+#define SRST_D_VP0			151
+#define SRST_A_HDCP			152
+#define SRST_H_HDCP			153
+#define SRST_P_HDCP			154
+#define SRST_P_ACODEC			155
+#define SRST_P_HDMITXPHY		156
+#define SRST_P_HDMITX			157
+#define SRST_IREFCLK_HDMITX		158
+#define SRST_LINK2PHY_HDMITX		159
+#define SRST_H_SAI3_HDMI_TX		160
+#define SRST_M_SAI3_HDMI_TX		161
+
+/* VOCRU-->SOFTRST_CON01 */
+#define SRST_H_SAI2			162
+#define SRST_M_SAI2			163
+#define SRST_H_SPDIF_ARC_RX		164
+#define SRST_M_SPDIF_ARC_RX		165
+#define SRST_H_CVBS			166
+#define SRST_D_CVBS			167
+#define SRST_D_4X_CVBS			168
+#define SRST_P_VDACPHY			169
+#define SRST_A_MAC			170
+#define SRST_P_MACPHY			171
+#define SRST_MACPHY			172
+#define SRST_A_USB2OTG			173
+#define SRST_H_USB2HOST			174
+#define SRST_H_ARB_USB2HOST		175
+#define SRST_P_USB2PHY			176
+#define SRST_POR_USB2PHY		177
+
+/* VOCRU-->SOFTRST_CON02 */
+#define SRST_OTG_USB2PHY		178
+#define SRST_HOST_USB2PHY		179
+#define SRST_P_CRU_VO			180
+#define SRST_P_VO_GRF			181
+#define SRST_UTMI_USB2HOST		182
+#define SRST_EARCRXPHY_TERM		183
+#define SRST_EARCRXPHY_BIST		184
+
+/* PMUCRU-->SOFTRST_CON00 */
+#define SRST_H_PMU_BIU			185
+#define SRST_P_UART0			186
+#define SRST_S_UART0			187
+#define SRST_P_I2C0			188
+#define SRST_I2C0			189
+#define SRST_P_PMU_GPIO0		190
+#define SRST_DB_PMU_GPIO0		191
+#define SRST_P_CEC			192
+#define SRST_P_RCOSC_CTRL		193
+#define SRST_REF_RCOSC_CTRL		194
+#define SRST_P_PWM0			195
+#define SRST_PWM0			196
+#define SRST_P_IOC_PMUIO0		197
+#define SRST_P_IOC_PMUIO1		198
+#define SRST_P_CRU_PMU			199
+#define SRST_P_PMU_GRF			200
+
+/* PMUCRU-->SOFTRST_CON01 */
+#define SRST_P_WDT_MCU			201
+#define SRST_T_WDT_MCU			202
+#define SRST_N100_CORE_RESET_N		203
+#define SRST_N100_POR_RESET_N		204
+#define SRST_P_MAILBOX			205
+#define SRST_HDMIHPD			206
+#define SRST_H_PMU_SRAM			207
+
+/* PHPLCRU-->SOFTRST_CON00 */
+#define SRST_P_SECURE_NS_BIU		208
+#define SRST_H_SECURE_NS_BIU		209
+#define SRST_H_NS_RKCE			210
+#define SRST_P_NS_OTPC			211
+#define SRST_NS_SBPI_OTPC		212
+#define SRST_NS_USER_OTPC		213
+#define SRST_H_RKRNG_NS			214
+
+/* PHPLCRU-->SOFTRST_CON01 */
+#define SRST_P_PHPL_BIU			215
+#define SRST_H_PHPL_BIU			216
+#define SRST_H_SDMMC1			217
+#define SRST_H_SDIO			218
+#define SRST_P_SARADC			219
+#define SRST_SARADC			220
+#define SRST_A_GMAC			221
+#define SRST_P_TSADC			222
+#define SRST_TSADC			223
+#define SRST_P_GPIO3			224
+#define SRST_DB_GPIO3			225
+#define SRST_P_GPIO4			226
+#define SRST_DB_GPIO4			227
+#define SRST_P_GPIO5			228
+#define SRST_DB_GPIO5			229
+#define SRST_P_IOC_VCCIO3		230
+
+/* PHPLCRU-->SOFTRST_CON02 */
+#define SRST_P_IOC_VCCIO4		231
+#define SRST_P_IOC_VCCIO5		232
+#define SRST_P_CRU_PHPL			233
+#define SRST_P_PHPL_GRF			234
+#define SRST_P_SPI1			235
+#define SRST_SPI1			236
+#define SRST_H_SAI0			237
+#define SRST_M_SAI0			238
+
+/* PHPRCRU-->SOFTRST_CON00 */
+#define SRST_P_PHPR_BIU			239
+#define SRST_H_PHPR_BIU			240
+#define SRST_H_NANDC			241
+#define SRST_N_NANDC			242
+#define SRST_H_SDMMC0			243
+#define SRST_H_EMMC			244
+#define SRST_A_EMMC			245
+#define SRST_C_EMMC			246
+#define SRST_B_EMMC			247
+#define SRST_T_EMMC			248
+#define SRST_H_FSPI			249
+#define SRST_S_2X_FSPI			250
+#define SRST_P_GPIO1			251
+#define SRST_DB_GPIO1			252
+#define SRST_P_GPIO2			253
+#define SRST_DB_GPIO2			254
+
+/* PHPRCRU-->SOFTRST_CON01 */
+#define SRST_P_IOC_VCCIO1		255
+#define SRST_P_IOC_VCCIO2		256
+#define SRST_P_CRU_PHPR			257
+#define SRST_P_PHPR_GRF			258
+
+#endif
