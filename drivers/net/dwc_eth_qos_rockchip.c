@@ -252,6 +252,153 @@ static void rk3528_set_clock_selection(struct udevice *dev, bool enable)
 	}
 }
 
+#define RK3538_PHPL_GRF_GMAC_IO_BUF_CON	0x0004
+#define RK3538_GMAC_CLK_RX_DL_CFG(val)	HIWORD_UPDATE(val, 0x7F, 8)
+#define RK3538_GMAC_CLK_TX_DL_CFG(val)	HIWORD_UPDATE(val, 0x7F, 0)
+#define RK3538_GMAC_RXCLK_DLY_ENABLE	GRF_BIT(15)
+#define RK3538_GMAC_RXCLK_DLY_DISABLE	GRF_CLR_BIT(15)
+#define RK3538_GMAC_TXCLK_DLY_ENABLE	GRF_BIT(7)
+#define RK3538_GMAC_TXCLK_DLY_DISABLE	GRF_CLR_BIT(7)
+
+#define RK3538_PHPL_GRF_GMAC_CON	0x0008
+#define RK3538_GMAC_CLK_SELECT_IO	GRF_BIT(7)
+#define RK3538_GMAC_CLK_SELECT_CRU	GRF_CLR_BIT(7)
+#define RK3538_CLK_RGMII_DIV1		(GRF_CLR_BIT(6) | GRF_CLR_BIT(5))
+#define RK3538_CLK_RGMII_DIV5		(GRF_BIT(6) | GRF_BIT(5))
+#define RK3538_CLK_RGMII_DIV50		(GRF_BIT(6) | GRF_CLR_BIT(5))
+#define RK3538_CLK_RMII_DIV2		GRF_BIT(5)
+#define RK3538_CLK_RMII_DIV20		GRF_CLR_BIT(5)
+#define RK3538_CLK_RMII_GATE		GRF_BIT(4)
+#define RK3538_CLK_RMII_NOGATE		GRF_CLR_BIT(4)
+#define RK3538_PHY_INTF_SEL_RMII	GRF_BIT(3)
+#define RK3538_PHY_INTF_SEL_RGMII	GRF_CLR_BIT(3)
+
+#define RK3538_VO_GRF_MAC_CON		0x0044
+#define RK3538_MAC_RKMACPHY_ENABLE	GRF_BIT(15)
+#define RK3538_MAC_RKMACPHY_DISABLE	GRF_CLR_BIT(15)
+
+#define RK3538_VO_GRF_RKMACPHY_CON0	0x004c
+#define RK3538_RKMACPHY_PHY_ID		FIELD_PREP(GENMASK(26, 5), 0x200680)
+#define RK3538_RKMACPHY_PHY_ADDR	FIELD_PREP(GENMASK(4, 0), 2)
+
+#define RK3538_VO_GRF_RKMACPHY_CON1	0x0050
+#define RK3538_RKMACPHY_DISABLE		FIELD_PREP(BIT(31), 0)
+#define RK3538_RKMACPHY_ENABLE		FIELD_PREP(BIT(31), 1)
+#define RK3538_RKMACPHY_PHY_REVISION	FIELD_PREP(GENMASK(9, 6), 0x1)
+#define RK3538_RKMACPHY_PHY_MODEL	FIELD_PREP(GENMASK(5, 0), 0x10)
+
+#define RK3538_VO_GRF_RKMACPHY_CON2	0x0054
+#define RK3538_RKMACPHY_CLK_24M		FIELD_PREP(GENMASK(11, 9), 0)
+#define RK3538_RKMACPHY_CLK_50M		FIELD_PREP(GENMASK(11, 9), 4)
+#define RK3538_RKMACPHY_CLK_SEL_INPUT	FIELD_PREP(BIT(8), 0)
+#define RK3538_RKMACPHY_CLK_SEL_OUTPUT	FIELD_PREP(BIT(8), 1)
+
+static int rk3538_set_to_rgmii(struct udevice *dev,
+			       int tx_delay, int rx_delay)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+
+	if (data->id == 1)
+		return -EINVAL;
+
+	regmap_write(data->grf, RK3538_PHPL_GRF_GMAC_CON,
+		     RK3538_PHY_INTF_SEL_RGMII);
+
+	regmap_write(data->grf, RK3538_PHPL_GRF_GMAC_IO_BUF_CON,
+		     DELAY_ENABLE(RK3538, tx_delay, rx_delay));
+
+	regmap_write(data->grf, RK3538_PHPL_GRF_GMAC_IO_BUF_CON,
+		     RK3538_GMAC_CLK_RX_DL_CFG(rx_delay) |
+		     RK3538_GMAC_CLK_TX_DL_CFG(tx_delay));
+
+	return 0;
+}
+
+static int rk3538_set_to_rmii(struct udevice *dev)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 reg;
+
+	reg = data->id == 1 ? RK3538_VO_GRF_MAC_CON :
+			      RK3538_PHPL_GRF_GMAC_CON;
+	regmap_write(data->grf, reg, RK3538_PHY_INTF_SEL_RMII);
+
+	return 0;
+}
+
+static int rk3538_set_gmac_speed(struct udevice *dev)
+{
+	struct eqos_priv *eqos = dev_get_priv(dev);
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val, reg;
+
+	switch (eqos->phy->speed) {
+	case SPEED_10:
+		if (pdata->phy_interface == PHY_INTERFACE_MODE_RMII)
+			val = RK3538_CLK_RMII_DIV20;
+		else
+			val = RK3538_CLK_RGMII_DIV50;
+		break;
+	case SPEED_100:
+		if (pdata->phy_interface == PHY_INTERFACE_MODE_RMII)
+			val = RK3538_CLK_RMII_DIV2;
+		else
+			val = RK3538_CLK_RGMII_DIV5;
+		break;
+	case SPEED_1000:
+		if (pdata->phy_interface != PHY_INTERFACE_MODE_RMII)
+			val = RK3538_CLK_RGMII_DIV1;
+		else
+			return -EINVAL;
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	reg = data->id == 1 ? RK3538_VO_GRF_MAC_CON :
+			      RK3538_PHPL_GRF_GMAC_CON;
+	regmap_write(data->grf, reg, val);
+
+	return 0;
+}
+
+static void rk3538_set_clock_selection(struct udevice *dev, bool enable)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val;
+
+	if (data->integrated_phy && data->id == 1) {
+		val = RK3538_RKMACPHY_CLK_24M;
+		val |= data->clock_input ? RK3538_RKMACPHY_CLK_SEL_INPUT :
+					   RK3538_RKMACPHY_CLK_SEL_OUTPUT;
+		regmap_write(data->grf, RK3538_VO_GRF_RKMACPHY_CON2, val);
+
+		val = RK3538_RKMACPHY_PHY_ID | RK3538_RKMACPHY_PHY_ADDR;
+		regmap_write(data->grf, RK3538_VO_GRF_RKMACPHY_CON0, val);
+
+		val = enable ? RK3538_RKMACPHY_ENABLE :
+			       RK3538_RKMACPHY_DISABLE;
+		val |= RK3538_RKMACPHY_PHY_REVISION | RK3538_RKMACPHY_PHY_MODEL;
+		regmap_write(data->grf, RK3538_VO_GRF_RKMACPHY_CON1, val);
+	}
+
+	val = enable ? RK3538_CLK_RMII_NOGATE :
+		       RK3538_CLK_RMII_GATE;
+	if (data->id == 1) {
+		val |= data->integrated_phy ? RK3538_MAC_RKMACPHY_ENABLE :
+					      RK3538_MAC_RKMACPHY_DISABLE;
+		regmap_write(data->grf, RK3538_VO_GRF_MAC_CON, val);
+	} else {
+		val = data->clock_input ? RK3538_GMAC_CLK_SELECT_IO :
+					  RK3538_GMAC_CLK_SELECT_CRU;
+		regmap_write(data->grf, RK3538_PHPL_GRF_GMAC_CON, val);
+	}
+}
+
 #define RK3562_GRF_SYS_SOC_CON0			0x0400
 #define RK3562_GRF_SYS_SOC_CON1			0x0404
 #define RK3562_GMAC_CLK_SELECT_IO		GRF_BIT(9)
@@ -1030,6 +1177,18 @@ static const struct rk_gmac_ops rk_gmac_ops[] = {
 		.regs = {
 			0xffbd0000, /* gmac0 */
 			0xffbe0000, /* gmac1 */
+			0x0, /* sentinel */
+		},
+	},
+	{
+		.compatible = "rockchip,rk3538-gmac",
+		.set_to_rgmii = rk3538_set_to_rgmii,
+		.set_to_rmii = rk3538_set_to_rmii,
+		.set_gmac_speed = rk3538_set_gmac_speed,
+		.set_clock_selection = rk3538_set_clock_selection,
+		.regs = {
+			0xfdd80000, /* gmac */
+			0xfdb50000, /* mac */
 			0x0, /* sentinel */
 		},
 	},
