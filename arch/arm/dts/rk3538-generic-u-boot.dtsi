@@ -1,0 +1,12 @@
+
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "rk3538-u-boot.dtsi"
+
+&usb_host_ehci {
+	status = "okay";
+};
+
+&usb2phy_host {
+	status = "okay";
+};
