@@ -44,12 +44,20 @@ struct pll_rate_table {
 #define RK3506_CRU_BASE			0xff9a0000
 #define RK3506_MODE_CON			0x0280
 #define RK3506_CLKSEL_CON(x)		(RK3506_CRU_BASE + 0x0300 + (x) * 0x4)
+#define RK3506_CLKGATE_CON(x)		(RK3506_CRU_BASE + 0x0800 + (x) * 0x4)
+#define RK3506_SOFTRST_CON(x)		(RK3506_CRU_BASE + 0x0a00 + (x) * 0x4)
 #define RK3506_SOFTRST_CON0		0x0a00
+#define RK3506_GLB_CNT_TH		0x0c00
+#define RK3506_GLB_RST_ST		0x0c04
 #define RK3506_GLB_SRST_FST		0x0c08
 #define RK3506_GLB_SRST_SND		0x0c0c
+#define RK3506_GLB_RST_CON		0x0c10
 #define RK3506_SCRU_BASE		0xff9a8000
 #define RK3506_PMU_CRU_BASE		0xff9b0000
 #define RK3506_PMU_CLKSEL_CON(x)	(RK3506_PMU_CRU_BASE + 0x0300 + (x) * 0x4)
+#define RK3506_PMU_CLKGATE_CON(x)	(RK3506_PMU_CRU_BASE + 0x0800 + (x) * 0x4)
+#define RK3506_PMU_SOFTRST_CON(x)	(RK3506_PMU_CRU_BASE + 0x0a00 + (x) * 0x4)
+#define RK3506_PMU_SCRU_BASE		0xff9b8000
 
 #define RK3506_PMU_GPLL_CON(x)		(0x10000 + (x) * 0x4)
 #define RK3506_PMU_V0PLL_CON(x)		(0x10020 + (x) * 0x4)
