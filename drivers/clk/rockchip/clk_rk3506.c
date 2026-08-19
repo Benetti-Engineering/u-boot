@@ -1048,21 +1048,21 @@ static const struct clk_ops rk3506_clk_ops = {
 	.set_rate = rk3506_clk_set_rate,
 };
 
-static void rk3506_clk_init_xpl(void)
-{
-	/* Init pka crypto rate, sel=v0pll, div=3 */
-	writel(FIELD_PREP_WM16(CLK_PKA_CRYPTO_SEL_MASK, CLK_PKA_CRYPTO_SEL_V0PLL) |
-	       FIELD_PREP_WM16(CLK_PKA_CRYPTO_DIV_MASK, 3),
-	       RK3506_SCRU_BASE + 0x0010);
-
-	/* Change clk core src rate, sel=gpll, div=3 */
-	writel(FIELD_PREP_WM16(CLK_CORE_SRC_SEL_MASK, CLK_CORE_SRC_SEL_GPLL) |
-	       FIELD_PREP_WM16(CLK_CORE_SRC_DIV_MASK, 3),
-	       RK3506_CLKSEL_CON(15));
-}
-
 static int rk3506_clk_probe(struct udevice *dev)
 {
+	struct rk3506_clk_priv *priv = dev_get_priv(dev);
+
+	if (IS_ENABLED(CONFIG_SPL_BUILD)) {
+		/* Init pka crypto rate, sel=v0pll, div=3 (~295 MHz) */
+		writel(FIELD_PREP_WM16(CLK_PKA_CRYPTO_SEL_MASK,
+				       CLK_PKA_CRYPTO_SEL_V0PLL) |
+		       FIELD_PREP_WM16(CLK_PKA_CRYPTO_DIV_MASK, 3),
+		       RK3506_SCRU_BASE + 0x0010);
+	}
+
+	/* Change default reset cpu rate from 375 MHz to ~590 MHz */
+	rk3506_armclk_set_rate(priv, CPU_FREQ_HZ);
+
 	return 0;
 }
 
@@ -1072,8 +1072,9 @@ static int rk3506_clk_bind(struct udevice *dev)
 	struct sysreset_reg *priv;
 	int ret;
 
-	if (IS_ENABLED(CONFIG_XPL_BUILD))
-		rk3506_clk_init_xpl();
+	/* Ensure clocks are initialized after bind in SPL build */
+	if (IS_ENABLED(CONFIG_SPL_BUILD))
+		dev_or_flags(dev, DM_FLAG_PROBE_AFTER_BIND);
 
 	/* The reset driver does not have a device node, so bind it here */
 	ret = device_bind_driver(dev, "rockchip_sysreset", "sysreset",

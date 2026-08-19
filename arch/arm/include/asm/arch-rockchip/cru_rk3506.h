@@ -13,6 +13,8 @@
 #define KHz		1000
 #define OSC_HZ		(24 * MHz)
 
+#define CPU_FREQ_HZ	589824000
+
 /* RK3506 pll id */
 enum rk3506_pll_id {
 	GPLL,
