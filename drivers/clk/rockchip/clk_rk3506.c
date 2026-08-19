@@ -85,6 +85,37 @@ static struct rockchip_cpu_rate_table rk3506_cpu_rates[] = {
 	{ /* sentinel */ },
 };
 
+static ulong rk3506_pll_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
+{
+	void * const cru_base = (void *)RK3506_CRU_BASE;
+
+	switch (clk_id) {
+	case PLL_GPLL:
+		if (!priv->gpll_hz) {
+			priv->gpll_hz = rockchip_pll_get_rate(&rk3506_pll_clks[GPLL],
+							      cru_base, GPLL);
+			priv->gpll_hz = roundup(priv->gpll_hz, 1000);
+		}
+		return priv->gpll_hz;
+	case PLL_V0PLL:
+		if (!priv->v0pll_hz) {
+			priv->v0pll_hz = rockchip_pll_get_rate(&rk3506_pll_clks[V0PLL],
+							       cru_base, V0PLL);
+			priv->v0pll_hz = roundup(priv->v0pll_hz, 1000);
+		}
+		return priv->v0pll_hz;
+	case PLL_V1PLL:
+		if (!priv->v1pll_hz) {
+			priv->v1pll_hz = rockchip_pll_get_rate(&rk3506_pll_clks[V1PLL],
+							       cru_base, V1PLL);
+			priv->v1pll_hz = roundup(priv->v1pll_hz, 1000);
+		}
+		return priv->v1pll_hz;
+	default:
+		return -ENOENT;
+	}
+}
+
 static ulong rk3506_armclk_get_rate(struct rk3506_clk_priv *priv)
 {
 	u32 con, div, sel;
@@ -881,13 +912,9 @@ static ulong rk3506_clk_get_rate(struct clk *clk)
 
 	switch (clk->id) {
 	case PLL_GPLL:
-		rate = priv->gpll_hz;
-		break;
 	case PLL_V0PLL:
-		rate = priv->v0pll_hz;
-		break;
 	case PLL_V1PLL:
-		rate = priv->v1pll_hz;
+		rate = rk3506_pll_get_rate(priv, clk->id);
 		break;
 	case ARMCLK:
 		rate = rk3506_armclk_get_rate(priv);
@@ -1038,23 +1065,11 @@ static const struct clk_ops rk3506_clk_ops = {
 
 static void rk3506_clk_init(struct rk3506_clk_priv *priv)
 {
-	static void * const cru_base = (void *)RK3506_CRU_BASE;
+	/* Initialize PLL rate cache */
+	rk3506_pll_get_rate(priv, PLL_GPLL);
+	rk3506_pll_get_rate(priv, PLL_V0PLL);
+	rk3506_pll_get_rate(priv, PLL_V1PLL);
 
-	if (!priv->gpll_hz) {
-		priv->gpll_hz = rockchip_pll_get_rate(&rk3506_pll_clks[GPLL],
-						      cru_base, GPLL);
-		priv->gpll_hz = roundup(priv->gpll_hz, 1000);
-	}
-	if (!priv->v0pll_hz) {
-		priv->v0pll_hz = rockchip_pll_get_rate(&rk3506_pll_clks[V0PLL],
-						       cru_base, V0PLL);
-		priv->v0pll_hz = roundup(priv->v0pll_hz, 1000);
-	}
-	if (!priv->v1pll_hz) {
-		priv->v1pll_hz = rockchip_pll_get_rate(&rk3506_pll_clks[V1PLL],
-						       cru_base, V1PLL);
-		priv->v1pll_hz = roundup(priv->v1pll_hz, 1000);
-	}
 	if (!priv->gpll_div_hz) {
 		priv->gpll_div_hz = rk3506_pll_div_get_rate(priv, CLK_GPLL_DIV);
 		priv->gpll_div_hz = roundup(priv->gpll_div_hz, 1000);
