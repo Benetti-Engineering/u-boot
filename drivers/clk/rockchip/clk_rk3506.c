@@ -966,6 +966,10 @@ static ulong rk3506_clk_get_rate(struct clk *clk)
 	case CLK_MAC_OUT:
 		rate = rk3506_mac_get_rate(priv, clk->id);
 		break;
+	case TCLK_WDT0:
+	case TCLK_WDT1:
+		rate = OSC_HZ;
+		break;
 	default:
 		log_debug("unsupported clk id=%ld\n", clk->id);
 		return -ENOENT;
@@ -1037,6 +1041,10 @@ static ulong rk3506_clk_set_rate(struct clk *clk, ulong rate)
 	case CLK_MAC1:
 	case CLK_MAC_OUT:
 		ret = rk3506_mac_set_rate(priv, clk->id, rate);
+		break;
+	case TCLK_WDT0:
+	case TCLK_WDT1:
+		ret = OSC_HZ;
 		break;
 	default:
 		log_debug("unsupported clk id=%ld rate=%ld\n", clk->id, rate);
