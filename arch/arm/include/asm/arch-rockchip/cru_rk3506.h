@@ -24,7 +24,6 @@ enum rk3506_pll_id {
 struct rk3506_clk_priv {
 	unsigned long gpll_hz;
 	unsigned long gpll_div_hz;
-	unsigned long gpll_div_100mhz;
 	unsigned long v0pll_hz;
 	unsigned long v0pll_div_hz;
 	unsigned long v1pll_hz;
