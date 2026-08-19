@@ -88,6 +88,8 @@ static struct rockchip_cpu_rate_table rk3506_cpu_rates[] = {
 static ulong rk3506_pll_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 {
 	void * const cru_base = (void *)RK3506_CRU_BASE;
+	u32 con, div;
+	ulong prate;
 
 	switch (clk_id) {
 	case PLL_GPLL:
@@ -111,6 +113,40 @@ static ulong rk3506_pll_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 			priv->v1pll_hz = roundup(priv->v1pll_hz, 1000);
 		}
 		return priv->v1pll_hz;
+	case CLK_GPLL_DIV:
+		if (!priv->gpll_div_hz) {
+			con = readl(RK3506_CLKSEL_CON(0));
+			div = FIELD_GET(CLK_GPLL_DIV_MASK, con);
+			prate = rk3506_pll_get_rate(priv, PLL_GPLL);
+			priv->gpll_div_hz = DIV_TO_RATE(prate, div);
+			priv->gpll_div_hz = roundup(priv->gpll_div_hz, 1000);
+		}
+		return priv->gpll_div_hz;
+	case CLK_GPLL_DIV_100M:
+		con = readl(RK3506_CLKSEL_CON(0));
+		div = FIELD_GET(CLK_GPLL_DIV_100M_MASK, con);
+		prate = rk3506_pll_get_rate(priv, CLK_GPLL_DIV);
+		priv->gpll_div_100mhz = DIV_TO_RATE(prate, div);
+		priv->gpll_div_100mhz = roundup(priv->gpll_div_100mhz, 1000);
+		return priv->gpll_div_100mhz;
+	case CLK_V0PLL_DIV:
+		if (!priv->v0pll_div_hz) {
+			con = readl(RK3506_CLKSEL_CON(1));
+			div = FIELD_GET(CLK_V0PLL_DIV_MASK, con);
+			prate = rk3506_pll_get_rate(priv, PLL_V0PLL);
+			priv->v0pll_div_hz = DIV_TO_RATE(prate, div);
+			priv->v0pll_div_hz = roundup(priv->v0pll_div_hz, 1000);
+		}
+		return priv->v0pll_div_hz;
+	case CLK_V1PLL_DIV:
+		if (!priv->v1pll_div_hz) {
+			con = readl(RK3506_CLKSEL_CON(1));
+			div = FIELD_GET(CLK_V1PLL_DIV_MASK, con);
+			prate = rk3506_pll_get_rate(priv, PLL_V1PLL);
+			priv->v1pll_div_hz = DIV_TO_RATE(prate, div);
+			priv->v1pll_div_hz = roundup(priv->v1pll_div_hz, 1000);
+		}
+		return priv->v1pll_div_hz;
 	default:
 		return -ENOENT;
 	}
@@ -193,39 +229,6 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 	return rk3506_armclk_get_rate(priv);
 }
 
-static ulong rk3506_pll_div_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
-{
-	u32 con, div;
-	ulong prate;
-
-	switch (clk_id) {
-	case CLK_GPLL_DIV:
-		con = readl(RK3506_CLKSEL_CON(0));
-		div = FIELD_GET(CLK_GPLL_DIV_MASK, con);
-		prate = priv->gpll_hz;
-		break;
-	case CLK_GPLL_DIV_100M:
-		con = readl(RK3506_CLKSEL_CON(0));
-		div = FIELD_GET(CLK_GPLL_DIV_100M_MASK, con);
-		prate = priv->gpll_div_hz;
-		break;
-	case CLK_V0PLL_DIV:
-		con = readl(RK3506_CLKSEL_CON(1));
-		div = FIELD_GET(CLK_V0PLL_DIV_MASK, con);
-		prate = priv->v0pll_hz;
-		break;
-	case CLK_V1PLL_DIV:
-		con = readl(RK3506_CLKSEL_CON(1));
-		div = FIELD_GET(CLK_V1PLL_DIV_MASK, con);
-		prate = priv->v1pll_hz;
-		break;
-	default:
-		return -ENOENT;
-	}
-
-	return DIV_TO_RATE(prate, div);
-}
-
 static ulong rk3506_pll_div_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 				     ulong rate)
 {
@@ -237,30 +240,34 @@ static ulong rk3506_pll_div_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 		assert(div - 1 <= 15);
 		writel(FIELD_PREP_WM16(CLK_GPLL_DIV_MASK, div - 1),
 		       RK3506_CLKSEL_CON(0));
+		priv->gpll_div_hz = 0;
 		break;
 	case CLK_GPLL_DIV_100M:
 		div = DIV_ROUND_UP(priv->gpll_div_hz, rate);
 		assert(div - 1 <= 15);
 		writel(FIELD_PREP_WM16(CLK_GPLL_DIV_100M_MASK, div - 1),
 		       RK3506_CLKSEL_CON(0));
+		priv->gpll_div_100mhz = 0;
 		break;
 	case CLK_V0PLL_DIV:
 		div = DIV_ROUND_UP(priv->v0pll_hz, rate);
 		assert(div - 1 <= 15);
 		writel(FIELD_PREP_WM16(CLK_V0PLL_DIV_MASK, div - 1),
 		       RK3506_CLKSEL_CON(1));
+		priv->v0pll_div_hz = 0;
 		break;
 	case CLK_V1PLL_DIV:
 		div = DIV_ROUND_UP(priv->v1pll_hz, rate);
 		assert(div - 1 <= 15);
 		writel(FIELD_PREP_WM16(CLK_V1PLL_DIV_MASK, div - 1),
 		       RK3506_CLKSEL_CON(1));
+		priv->v1pll_div_hz = 0;
 		break;
 	default:
 		return -ENOENT;
 	}
 
-	return rk3506_pll_div_get_rate(priv, clk_id);
+	return rk3506_pll_get_rate(priv, clk_id);
 }
 
 static ulong rk3506_bus_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
@@ -911,19 +918,17 @@ static ulong rk3506_clk_get_rate(struct clk *clk)
 	ulong rate = 0;
 
 	switch (clk->id) {
-	case PLL_GPLL:
-	case PLL_V0PLL:
-	case PLL_V1PLL:
-		rate = rk3506_pll_get_rate(priv, clk->id);
-		break;
 	case ARMCLK:
 		rate = rk3506_armclk_get_rate(priv);
 		break;
+	case PLL_GPLL:
+	case PLL_V0PLL:
+	case PLL_V1PLL:
 	case CLK_GPLL_DIV:
 	case CLK_GPLL_DIV_100M:
 	case CLK_V0PLL_DIV:
 	case CLK_V1PLL_DIV:
-		rate = rk3506_pll_div_get_rate(priv, clk->id);
+		rate = rk3506_pll_get_rate(priv, clk->id);
 		break;
 	case ACLK_BUS_ROOT:
 	case HCLK_BUS_ROOT:
@@ -1066,27 +1071,9 @@ static const struct clk_ops rk3506_clk_ops = {
 static void rk3506_clk_init(struct rk3506_clk_priv *priv)
 {
 	/* Initialize PLL rate cache */
-	rk3506_pll_get_rate(priv, PLL_GPLL);
-	rk3506_pll_get_rate(priv, PLL_V0PLL);
-	rk3506_pll_get_rate(priv, PLL_V1PLL);
-
-	if (!priv->gpll_div_hz) {
-		priv->gpll_div_hz = rk3506_pll_div_get_rate(priv, CLK_GPLL_DIV);
-		priv->gpll_div_hz = roundup(priv->gpll_div_hz, 1000);
-	}
-	if (!priv->gpll_div_100mhz) {
-		priv->gpll_div_100mhz = rk3506_pll_div_get_rate(priv,
-								CLK_GPLL_DIV_100M);
-		priv->gpll_div_100mhz = roundup(priv->gpll_div_100mhz, 1000);
-	}
-	if (!priv->v0pll_div_hz) {
-		priv->v0pll_div_hz = rk3506_pll_div_get_rate(priv, CLK_V0PLL_DIV);
-		priv->v0pll_div_hz = roundup(priv->v0pll_div_hz, 1000);
-	}
-	if (!priv->v1pll_div_hz) {
-		priv->v1pll_div_hz = rk3506_pll_div_get_rate(priv, CLK_V1PLL_DIV);
-		priv->v1pll_div_hz = roundup(priv->v1pll_div_hz, 1000);
-	}
+	rk3506_pll_get_rate(priv, CLK_GPLL_DIV_100M);
+	rk3506_pll_get_rate(priv, CLK_V0PLL_DIV);
+	rk3506_pll_get_rate(priv, CLK_V1PLL_DIV);
 }
 
 static void rk3506_clk_init_xpl(void)
