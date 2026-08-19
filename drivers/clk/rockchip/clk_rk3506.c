@@ -152,6 +152,47 @@ static ulong rk3506_pll_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	}
 }
 
+static ulong rk3506_pll_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
+				 ulong rate)
+{
+	u32 div;
+
+	switch (clk_id) {
+	case CLK_GPLL_DIV:
+		div = DIV_ROUND_UP(priv->gpll_hz, rate);
+		assert(div - 1 <= 15);
+		writel(FIELD_PREP_WM16(CLK_GPLL_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(0));
+		priv->gpll_div_hz = 0;
+		break;
+	case CLK_GPLL_DIV_100M:
+		div = DIV_ROUND_UP(priv->gpll_div_hz, rate);
+		assert(div - 1 <= 15);
+		writel(FIELD_PREP_WM16(CLK_GPLL_DIV_100M_MASK, div - 1),
+		       RK3506_CLKSEL_CON(0));
+		priv->gpll_div_100mhz = 0;
+		break;
+	case CLK_V0PLL_DIV:
+		div = DIV_ROUND_UP(priv->v0pll_hz, rate);
+		assert(div - 1 <= 15);
+		writel(FIELD_PREP_WM16(CLK_V0PLL_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(1));
+		priv->v0pll_div_hz = 0;
+		break;
+	case CLK_V1PLL_DIV:
+		div = DIV_ROUND_UP(priv->v1pll_hz, rate);
+		assert(div - 1 <= 15);
+		writel(FIELD_PREP_WM16(CLK_V1PLL_DIV_MASK, div - 1),
+		       RK3506_CLKSEL_CON(1));
+		priv->v1pll_div_hz = 0;
+		break;
+	default:
+		return -ENOENT;
+	}
+
+	return rk3506_pll_get_rate(priv, clk_id);
+}
+
 static ulong rk3506_armclk_get_rate(struct rk3506_clk_priv *priv)
 {
 	u32 con, div, sel;
@@ -227,47 +268,6 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 	}
 
 	return rk3506_armclk_get_rate(priv);
-}
-
-static ulong rk3506_pll_div_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
-				     ulong rate)
-{
-	u32 div;
-
-	switch (clk_id) {
-	case CLK_GPLL_DIV:
-		div = DIV_ROUND_UP(priv->gpll_hz, rate);
-		assert(div - 1 <= 15);
-		writel(FIELD_PREP_WM16(CLK_GPLL_DIV_MASK, div - 1),
-		       RK3506_CLKSEL_CON(0));
-		priv->gpll_div_hz = 0;
-		break;
-	case CLK_GPLL_DIV_100M:
-		div = DIV_ROUND_UP(priv->gpll_div_hz, rate);
-		assert(div - 1 <= 15);
-		writel(FIELD_PREP_WM16(CLK_GPLL_DIV_100M_MASK, div - 1),
-		       RK3506_CLKSEL_CON(0));
-		priv->gpll_div_100mhz = 0;
-		break;
-	case CLK_V0PLL_DIV:
-		div = DIV_ROUND_UP(priv->v0pll_hz, rate);
-		assert(div - 1 <= 15);
-		writel(FIELD_PREP_WM16(CLK_V0PLL_DIV_MASK, div - 1),
-		       RK3506_CLKSEL_CON(1));
-		priv->v0pll_div_hz = 0;
-		break;
-	case CLK_V1PLL_DIV:
-		div = DIV_ROUND_UP(priv->v1pll_hz, rate);
-		assert(div - 1 <= 15);
-		writel(FIELD_PREP_WM16(CLK_V1PLL_DIV_MASK, div - 1),
-		       RK3506_CLKSEL_CON(1));
-		priv->v1pll_div_hz = 0;
-		break;
-	default:
-		return -ENOENT;
-	}
-
-	return rk3506_pll_get_rate(priv, clk_id);
 }
 
 static ulong rk3506_bus_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
@@ -1002,7 +1002,7 @@ static ulong rk3506_clk_set_rate(struct clk *clk, ulong rate)
 	case CLK_GPLL_DIV_100M:
 	case CLK_V0PLL_DIV:
 	case CLK_V1PLL_DIV:
-		ret = rk3506_pll_div_set_rate(priv, clk->id, rate);
+		ret = rk3506_pll_set_rate(priv, clk->id, rate);
 		break;
 	case ACLK_BUS_ROOT:
 	case HCLK_BUS_ROOT:
