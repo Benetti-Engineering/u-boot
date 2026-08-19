@@ -15,8 +15,11 @@
 #include <dt-bindings/clock/rockchip,rk3506-cru.h>
 #include <linux/hw_bitfield.h>
 
+#define RATE_PLL(_clk_id)		rk3506_pll_get_rate(priv, _clk_id)
+
 #define DIV_TO_RATE(_prate, _div)	((_prate) / ((_div) + 1))
 #define DIV_TO_RATE_OSC(_div)		DIV_TO_RATE(OSC_HZ, _div)
+#define DIV_TO_RATE_PLL(_clk_id, _div)	DIV_TO_RATE(RATE_PLL(_clk_id), _div)
 
 /*
  * [FRAC PLL]: GPLL, V0PLL, V1PLL
@@ -90,7 +93,6 @@ static ulong rk3506_pll_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 {
 	void * const cru_base = (void *)RK3506_CRU_BASE;
 	u32 con, div;
-	ulong prate;
 
 	switch (clk_id) {
 	case PLL_GPLL:
@@ -118,24 +120,21 @@ static ulong rk3506_pll_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 		if (!priv->gpll_div_hz) {
 			con = readl(RK3506_CLKSEL_CON(0));
 			div = FIELD_GET(CLK_GPLL_DIV_MASK, con);
-			prate = rk3506_pll_get_rate(priv, PLL_GPLL);
-			priv->gpll_div_hz = DIV_TO_RATE(prate, div);
+			priv->gpll_div_hz = DIV_TO_RATE_PLL(PLL_GPLL, div);
 			priv->gpll_div_hz = roundup(priv->gpll_div_hz, 1000);
 		}
 		return priv->gpll_div_hz;
 	case CLK_GPLL_DIV_100M:
 		con = readl(RK3506_CLKSEL_CON(0));
 		div = FIELD_GET(CLK_GPLL_DIV_100M_MASK, con);
-		prate = rk3506_pll_get_rate(priv, CLK_GPLL_DIV);
-		priv->gpll_div_100mhz = DIV_TO_RATE(prate, div);
+		priv->gpll_div_100mhz = DIV_TO_RATE_PLL(CLK_GPLL_DIV, div);
 		priv->gpll_div_100mhz = roundup(priv->gpll_div_100mhz, 1000);
 		return priv->gpll_div_100mhz;
 	case CLK_V0PLL_DIV:
 		if (!priv->v0pll_div_hz) {
 			con = readl(RK3506_CLKSEL_CON(1));
 			div = FIELD_GET(CLK_V0PLL_DIV_MASK, con);
-			prate = rk3506_pll_get_rate(priv, PLL_V0PLL);
-			priv->v0pll_div_hz = DIV_TO_RATE(prate, div);
+			priv->v0pll_div_hz = DIV_TO_RATE_PLL(PLL_V0PLL, div);
 			priv->v0pll_div_hz = roundup(priv->v0pll_div_hz, 1000);
 		}
 		return priv->v0pll_div_hz;
@@ -143,8 +142,7 @@ static ulong rk3506_pll_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 		if (!priv->v1pll_div_hz) {
 			con = readl(RK3506_CLKSEL_CON(1));
 			div = FIELD_GET(CLK_V1PLL_DIV_MASK, con);
-			prate = rk3506_pll_get_rate(priv, PLL_V1PLL);
-			priv->v1pll_div_hz = DIV_TO_RATE(prate, div);
+			priv->v1pll_div_hz = DIV_TO_RATE_PLL(PLL_V1PLL, div);
 			priv->v1pll_div_hz = roundup(priv->v1pll_div_hz, 1000);
 		}
 		return priv->v1pll_div_hz;
@@ -203,11 +201,11 @@ static ulong rk3506_armclk_get_rate(struct rk3506_clk_priv *priv)
 	div = FIELD_GET(CLK_CORE_SRC_DIV_MASK, con);
 
 	if (sel == CLK_CORE_SRC_SEL_GPLL)
-		return DIV_TO_RATE(priv->gpll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_GPLL, div);
 	else if (sel ==  CLK_CORE_SRC_SEL_V0PLL)
-		return DIV_TO_RATE(priv->v0pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V0PLL, div);
 	else if (sel ==  CLK_CORE_SRC_SEL_V1PLL)
-		return DIV_TO_RATE(priv->v1pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V1PLL, div);
 	else
 		return -EINVAL;
 }
@@ -293,11 +291,11 @@ static ulong rk3506_bus_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	}
 
 	if (sel == CLK_BUS_ROOT_SEL_GPLL_DIV)
-		return DIV_TO_RATE(priv->gpll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_GPLL_DIV, div);
 	else if (sel == CLK_BUS_ROOT_SEL_V0PLL_DIV)
-		return DIV_TO_RATE(priv->v0pll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_V0PLL_DIV, div);
 	else if (sel == CLK_BUS_ROOT_SEL_V1PLL_DIV)
-		return DIV_TO_RATE(priv->v1pll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_V1PLL_DIV, div);
 	else
 		return -EINVAL;
 }
@@ -362,11 +360,11 @@ static ulong rk3506_peri_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	}
 
 	if (sel == CLK_PERI_ROOT_SEL_GPLL_DIV)
-		return DIV_TO_RATE(priv->gpll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_GPLL_DIV, div);
 	else if (sel == CLK_PERI_ROOT_SEL_V0PLL_DIV)
-		return DIV_TO_RATE(priv->v0pll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_V0PLL_DIV, div);
 	else if (sel == CLK_PERI_ROOT_SEL_V1PLL_DIV)
-		return DIV_TO_RATE(priv->v1pll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_V1PLL_DIV, div);
 	else
 		return -EINVAL;
 }
@@ -417,11 +415,11 @@ static ulong rk3506_sdmmc_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	if (sel == CCLK_SDMMC_SEL_24M)
 		return DIV_TO_RATE_OSC(div);
 	else if (sel == CCLK_SDMMC_SEL_GPLL)
-		return DIV_TO_RATE(priv->gpll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_GPLL, div);
 	else if (sel == CCLK_SDMMC_SEL_V0PLL)
-		return DIV_TO_RATE(priv->v0pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V0PLL, div);
 	else if (sel == CCLK_SDMMC_SEL_V1PLL)
-		return DIV_TO_RATE(priv->v1pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V1PLL, div);
 	else
 		return -EINVAL;
 }
@@ -565,11 +563,11 @@ static ulong rk3506_i2c_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	}
 
 	if (sel == CLK_I2C_SEL_GPLL)
-		return DIV_TO_RATE(priv->gpll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_GPLL, div);
 	else if (sel == CLK_I2C_SEL_V0PLL)
-		return DIV_TO_RATE(priv->v0pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V0PLL, div);
 	else if (sel == CLK_I2C_SEL_V1PLL)
-		return DIV_TO_RATE(priv->v1pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V1PLL, div);
 	else
 		return -EINVAL;
 }
@@ -622,17 +620,17 @@ static ulong rk3506_pwm_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	case CLK_PWM0:
 		con = readl(RK3506_PMU_CLKSEL_CON(0));
 		div = FIELD_GET(CLK_PWM0_DIV_MASK, con);
-		return DIV_TO_RATE(priv->gpll_div_100mhz, div);
+		return DIV_TO_RATE_PLL(CLK_GPLL_DIV_100M, div);
 	case CLK_PWM1:
 		con = readl(RK3506_CLKSEL_CON(33));
 		sel = FIELD_GET(CLK_PWM1_SEL_MASK, con);
 		div = FIELD_GET(CLK_PWM1_DIV_MASK, con);
 		if (sel == CLK_PWM1_SEL_GPLL_DIV)
-			return DIV_TO_RATE(priv->gpll_div_hz, div);
+			return DIV_TO_RATE_PLL(CLK_GPLL_DIV, div);
 		else if (sel == CLK_PWM1_SEL_V0PLL_DIV)
-			return DIV_TO_RATE(priv->v0pll_div_hz, div);
+			return DIV_TO_RATE_PLL(CLK_V0PLL_DIV, div);
 		else if (sel == CLK_PWM1_SEL_V1PLL_DIV)
-			return DIV_TO_RATE(priv->v1pll_div_hz, div);
+			return DIV_TO_RATE_PLL(CLK_V1PLL_DIV, div);
 		else
 			return -EINVAL;
 	default:
@@ -697,11 +695,11 @@ static ulong rk3506_spi_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	if (sel == CLK_SPI_SEL_24M)
 		return DIV_TO_RATE_OSC(div);
 	else if (sel == CLK_SPI_SEL_GPLL_DIV)
-		return DIV_TO_RATE(priv->gpll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_GPLL_DIV, div);
 	else if (sel == CLK_SPI_SEL_V0PLL_DIV)
-		return DIV_TO_RATE(priv->v0pll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_V0PLL_DIV, div);
 	else if (sel == CLK_SPI_SEL_V1PLL_DIV)
-		return DIV_TO_RATE(priv->v1pll_div_hz, div);
+		return DIV_TO_RATE_PLL(CLK_V1PLL_DIV, div);
 	else
 		return -EINVAL;
 }
@@ -755,11 +753,11 @@ static ulong rk3506_fspi_get_rate(struct rk3506_clk_priv *priv)
 	if (sel == SCLK_FSPI_SEL_24M)
 		return DIV_TO_RATE_OSC(div);
 	else if (sel == SCLK_FSPI_SEL_GPLL)
-		return DIV_TO_RATE(priv->gpll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_GPLL, div);
 	else if (sel == SCLK_FSPI_SEL_V0PLL)
-		return DIV_TO_RATE(priv->v0pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V0PLL, div);
 	else if (sel == SCLK_FSPI_SEL_V1PLL)
-		return DIV_TO_RATE(priv->v1pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V1PLL, div);
 	else
 		return -EINVAL;
 }
@@ -801,11 +799,11 @@ static ulong rk3506_vop_dclk_get_rate(struct rk3506_clk_priv *priv)
 	if (sel == DCLK_VOP_SEL_24M)
 		return DIV_TO_RATE_OSC(div);
 	else if (sel == DCLK_VOP_SEL_GPLL)
-		return DIV_TO_RATE(priv->gpll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_GPLL, div);
 	else if (sel == DCLK_VOP_SEL_V0PLL)
-		return DIV_TO_RATE(priv->v0pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V0PLL, div);
 	else if (sel == DCLK_VOP_SEL_V1PLL)
-		return DIV_TO_RATE(priv->v1pll_hz, div);
+		return DIV_TO_RATE_PLL(PLL_V1PLL, div);
 	else
 		return -EINVAL;
 }
@@ -854,7 +852,7 @@ static ulong rk3506_mac_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 		return -ENOENT;
 	}
 
-	return DIV_TO_RATE(priv->gpll_hz, div);
+	return DIV_TO_RATE_PLL(PLL_GPLL, div);
 }
 
 static ulong rk3506_mac_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
