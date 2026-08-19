@@ -116,9 +116,20 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 	if (!rate)
 		return -EINVAL;
 
-	/*
-	 * set up dependent divisors for PCLK and ACLK clocks.
-	 */
+	if (new_rate == 589824000 || new_rate == 1179648000) {
+		sel = CLK_CORE_SRC_SEL_V0PLL;
+		prate = priv->v0pll_hz;
+	} else if (new_rate == 903168000) {
+		sel = CLK_CORE_SRC_SEL_V1PLL;
+		prate = priv->v1pll_hz;
+	} else {
+		sel = CLK_CORE_SRC_SEL_GPLL;
+		prate = priv->gpll_hz;
+	}
+	div = DIV_ROUND_UP(prate, new_rate);
+	if (!div || !FIELD_FIT(CLK_CORE_SRC_DIV_MASK, div - 1))
+		return -EINVAL;
+
 	old_rate = rk3506_armclk_get_rate(priv);
 	if (new_rate >= old_rate) {
 		writel(FIELD_PREP_WM16(ACLK_CORE_DIV_MASK, rate->aclk_div),
@@ -126,21 +137,6 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 		writel(FIELD_PREP_WM16(PCLK_CORE_DIV_MASK, rate->pclk_div),
 		       RK3506_CLKSEL_CON(16));
 	}
-
-	if (new_rate == 589824000 || new_rate == 1179648000) {
-		sel = CLK_CORE_SRC_SEL_V0PLL;
-		div = DIV_ROUND_UP(priv->v0pll_hz, new_rate);
-		prate = priv->v0pll_hz;
-	} else if (new_rate == 903168000) {
-		sel = CLK_CORE_SRC_SEL_V1PLL;
-		div = DIV_ROUND_UP(priv->v1pll_hz, new_rate);
-		prate = priv->v1pll_hz;
-	} else {
-		sel = CLK_CORE_SRC_SEL_GPLL;
-		div = DIV_ROUND_UP(priv->gpll_hz, new_rate);
-		prate = priv->gpll_hz;
-	}
-	assert(div - 1 <= 31);
 
 	con = readl(RK3506_CLKSEL_CON(15));
 	old_div = FIELD_GET(CLK_CORE_SRC_DIV_MASK, con);
