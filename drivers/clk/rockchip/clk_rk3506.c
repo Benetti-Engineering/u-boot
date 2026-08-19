@@ -176,9 +176,28 @@ static ulong rk3506_pll_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 static ulong rk3506_pll_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 				 ulong rate)
 {
+	void * const cru_base = (void *)RK3506_CRU_BASE;
 	u32 div;
 
 	switch (clk_id) {
+	case PLL_GPLL:
+		rockchip_pll_set_rate(&rk3506_pll_clks[GPLL],
+				      cru_base, GPLL, rate);
+		priv->gpll_hz = 0;
+		priv->gpll_div_hz = 0;
+		break;
+	case PLL_V0PLL:
+		rockchip_pll_set_rate(&rk3506_pll_clks[V0PLL],
+				      cru_base, V0PLL, rate);
+		priv->v0pll_hz = 0;
+		priv->v0pll_div_hz = 0;
+		break;
+	case PLL_V1PLL:
+		rockchip_pll_set_rate(&rk3506_pll_clks[V1PLL],
+				      cru_base, V1PLL, rate);
+		priv->v1pll_hz = 0;
+		priv->v1pll_div_hz = 0;
+		break;
 	case CLK_GPLL_DIV:
 		if (!RATE_TO_DIV_PLL(div, PLL_GPLL, rate, CLK_GPLL_DIV_MASK, 0))
 			return -EINVAL;
@@ -956,6 +975,9 @@ static ulong rk3506_clk_set_rate(struct clk *clk, ulong rate)
 	case ARMCLK:
 		ret = rk3506_armclk_set_rate(priv, rate);
 		break;
+	case PLL_GPLL:
+	case PLL_V0PLL:
+	case PLL_V1PLL:
 	case CLK_GPLL_DIV:
 	case CLK_GPLL_DIV_100M:
 	case CLK_V0PLL_DIV:
