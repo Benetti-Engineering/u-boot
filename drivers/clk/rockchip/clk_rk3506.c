@@ -58,11 +58,11 @@ static struct rockchip_pll_rate_table rk3506_pll_rates[] = {
 };
 
 static struct rockchip_pll_clock rk3506_pll_clks[] = {
-	[GPLL] = PLL(pll_rk3328, PLL_GPLL, RK3506_PLL_CON(0),
+	[GPLL] = PLL(pll_rk3328, PLL_GPLL, RK3506_PMU_GPLL_CON(0),
 		     RK3506_MODE_CON, 0, 10, 0, rk3506_pll_rates),
-	[V0PLL] = PLL(pll_rk3328, PLL_V0PLL, RK3506_PLL_CON(8),
+	[V0PLL] = PLL(pll_rk3328, PLL_V0PLL, RK3506_PMU_V0PLL_CON(0),
 		      RK3506_MODE_CON, 2, 10, 0, rk3506_pll_rates),
-	[V1PLL] = PLL(pll_rk3328, PLL_V1PLL, RK3506_PLL_CON(16),
+	[V1PLL] = PLL(pll_rk3328, PLL_V1PLL, RK3506_PMU_V1PLL_CON(0),
 		      RK3506_MODE_CON, 4, 10, 0, rk3506_pll_rates),
 };
 
