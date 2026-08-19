@@ -15,7 +15,8 @@
 #include <dt-bindings/clock/rockchip,rk3506-cru.h>
 #include <linux/hw_bitfield.h>
 
-#define DIV_TO_RATE(input_rate, div)    ((input_rate) / ((div) + 1))
+#define DIV_TO_RATE(_prate, _div)	((_prate) / ((_div) + 1))
+#define DIV_TO_RATE_OSC(_div)		DIV_TO_RATE(OSC_HZ, _div)
 
 /*
  * [FRAC PLL]: GPLL, V0PLL, V1PLL
@@ -414,7 +415,7 @@ static ulong rk3506_sdmmc_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	div = FIELD_GET(CCLK_SRC_SDMMC_DIV_MASK, con);
 
 	if (sel == CCLK_SDMMC_SEL_24M)
-		return DIV_TO_RATE(OSC_HZ, div);
+		return DIV_TO_RATE_OSC(div);
 	else if (sel == CCLK_SDMMC_SEL_GPLL)
 		return DIV_TO_RATE(priv->gpll_hz, div);
 	else if (sel == CCLK_SDMMC_SEL_V0PLL)
@@ -461,7 +462,7 @@ static ulong rk3506_saradc_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	div = FIELD_GET(CLK_SARADC_DIV_MASK, con);
 
 	if (sel == CLK_SARADC_SEL_24M)
-		return DIV_TO_RATE(OSC_HZ, div);
+		return DIV_TO_RATE_OSC(div);
 	else if (sel == CLK_SARADC_SEL_400K)
 		return DIV_TO_RATE(400000, div);
 	else if (sel == CLK_SARADC_SEL_32K)
@@ -511,7 +512,7 @@ static ulong rk3506_tsadc_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 		return -ENOENT;
 	}
 
-	return DIV_TO_RATE(OSC_HZ, div);
+	return DIV_TO_RATE_OSC(div);
 }
 
 static ulong rk3506_tsadc_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
@@ -694,7 +695,7 @@ static ulong rk3506_spi_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	}
 
 	if (sel == CLK_SPI_SEL_24M)
-		return DIV_TO_RATE(OSC_HZ, div);
+		return DIV_TO_RATE_OSC(div);
 	else if (sel == CLK_SPI_SEL_GPLL_DIV)
 		return DIV_TO_RATE(priv->gpll_div_hz, div);
 	else if (sel == CLK_SPI_SEL_V0PLL_DIV)
@@ -752,7 +753,7 @@ static ulong rk3506_fspi_get_rate(struct rk3506_clk_priv *priv)
 	div = FIELD_GET(SCLK_FSPI_DIV_MASK, con);
 
 	if (sel == SCLK_FSPI_SEL_24M)
-		return DIV_TO_RATE(OSC_HZ, div);
+		return DIV_TO_RATE_OSC(div);
 	else if (sel == SCLK_FSPI_SEL_GPLL)
 		return DIV_TO_RATE(priv->gpll_hz, div);
 	else if (sel == SCLK_FSPI_SEL_V0PLL)
@@ -798,7 +799,7 @@ static ulong rk3506_vop_dclk_get_rate(struct rk3506_clk_priv *priv)
 	div = FIELD_GET(DCLK_VOP_DIV_MASK, con);
 
 	if (sel == DCLK_VOP_SEL_24M)
-		return DIV_TO_RATE(OSC_HZ, div);
+		return DIV_TO_RATE_OSC(div);
 	else if (sel == DCLK_VOP_SEL_GPLL)
 		return DIV_TO_RATE(priv->gpll_hz, div);
 	else if (sel == DCLK_VOP_SEL_V0PLL)
