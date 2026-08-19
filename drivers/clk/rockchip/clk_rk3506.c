@@ -1054,7 +1054,7 @@ static ulong rk3506_clk_set_rate(struct clk *clk, ulong rate)
 	return ret;
 };
 
-static struct clk_ops rk3506_clk_ops = {
+static const struct clk_ops rk3506_clk_ops = {
 	.get_rate = rk3506_clk_get_rate,
 	.set_rate = rk3506_clk_set_rate,
 };
