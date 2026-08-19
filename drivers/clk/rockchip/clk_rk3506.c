@@ -112,10 +112,8 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 	ulong old_rate, prate;
 
 	rate = rockchip_get_cpu_settings(rk3506_cpu_rates, new_rate);
-	if (!rate) {
-		log_debug("unsupported cpu rate %lu\n", new_rate);
+	if (!rate)
 		return -EINVAL;
-	}
 
 	/*
 	 * set up dependent divisors for PCLK and ACLK clocks.
@@ -971,9 +969,13 @@ static ulong rk3506_clk_get_rate(struct clk *clk)
 		rate = OSC_HZ;
 		break;
 	default:
-		log_debug("unsupported clk id=%ld\n", clk->id);
-		return -ENOENT;
+		rate = -ENOENT;
+		break;
 	}
+
+	if (IS_ERR_VALUE(rate))
+		log_debug("unsupported clk: id=%lu ret=%ld\n",
+			  clk->id, (long)rate);
 
 	return rate;
 };
@@ -1047,9 +1049,13 @@ static ulong rk3506_clk_set_rate(struct clk *clk, ulong rate)
 		ret = OSC_HZ;
 		break;
 	default:
-		log_debug("unsupported clk id=%ld rate=%ld\n", clk->id, rate);
-		return -ENOENT;
+		ret = -ENOENT;
+		break;
 	}
+
+	if (IS_ERR_VALUE(ret))
+		log_debug("unsupported clk or rate: id=%lu rate=%lu ret=%ld\n",
+			  clk->id, rate, (long)ret);
 
 	return ret;
 };
