@@ -84,7 +84,7 @@ static struct rockchip_cpu_rate_table rk3506_cpu_rates[] = {
 	{ /* sentinel */ },
 };
 
-static int rk3506_armclk_get_rate(struct rk3506_clk_priv *priv)
+static ulong rk3506_armclk_get_rate(struct rk3506_clk_priv *priv)
 {
 	u32 con, div, sel;
 	ulong prate;
@@ -105,7 +105,7 @@ static int rk3506_armclk_get_rate(struct rk3506_clk_priv *priv)
 	return DIV_TO_RATE(prate, div);
 }
 
-static int rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate)
+static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate)
 {
 	const struct rockchip_cpu_rate_table *rate;
 	u32 con, div, old_div, sel;
