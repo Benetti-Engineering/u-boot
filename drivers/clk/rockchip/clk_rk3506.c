@@ -222,13 +222,13 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 
 	if (new_rate == 589824000 || new_rate == 1179648000) {
 		sel = CLK_CORE_SRC_SEL_V0PLL;
-		prate = priv->v0pll_hz;
+		prate = RATE_PLL(PLL_V0PLL);
 	} else if (new_rate == 903168000) {
 		sel = CLK_CORE_SRC_SEL_V1PLL;
-		prate = priv->v1pll_hz;
+		prate = RATE_PLL(PLL_V1PLL);
 	} else {
 		sel = CLK_CORE_SRC_SEL_GPLL;
-		prate = priv->gpll_hz;
+		prate = RATE_PLL(PLL_GPLL);
 	}
 	div = DIV_ROUND_UP(prate, new_rate);
 	if (!div || !FIELD_FIT(CLK_CORE_SRC_DIV_MASK, div - 1))
