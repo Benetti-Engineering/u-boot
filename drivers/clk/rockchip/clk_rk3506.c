@@ -1041,13 +1041,6 @@ static void rk3506_clk_init_xpl(void)
 
 static int rk3506_clk_probe(struct udevice *dev)
 {
-	struct rk3506_clk_priv *priv = dev_get_priv(dev);
-
-	/* Initialize PLL rate cache */
-	rk3506_pll_get_rate(priv, CLK_GPLL_DIV);
-	rk3506_pll_get_rate(priv, CLK_V0PLL_DIV);
-	rk3506_pll_get_rate(priv, CLK_V1PLL_DIV);
-
 	return 0;
 }
 
