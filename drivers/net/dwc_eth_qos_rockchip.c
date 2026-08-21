@@ -800,6 +800,149 @@ static void rv1106_set_clock_selection(struct udevice *dev, bool enable)
 	regmap_write(data->grf, RV1106_VOGRF_GMAC_CLK_CON, val);
 }
 
+#define RV1126B_VI_GRF_GMAC_CON0		0x0050
+#define RV1126B_GMAC_RKMACPHY_ENABLE		GRF_BIT(15)
+#define RV1126B_GMAC_RKMACPHY_DISABLE		GRF_CLR_BIT(15)
+#define RV1126B_GMAC_CLK_SELECT_IO		GRF_BIT(7)
+#define RV1126B_GMAC_CLK_SELECT_CRU		GRF_CLR_BIT(7)
+#define RV1126B_GMAC_CLK_RGMII_DIV1		(GRF_CLR_BIT(6) | GRF_CLR_BIT(5))
+#define RV1126B_GMAC_CLK_RGMII_DIV5		(GRF_BIT(6) | GRF_BIT(5))
+#define RV1126B_GMAC_CLK_RGMII_DIV50		(GRF_BIT(6) | GRF_CLR_BIT(5))
+#define RV1126B_GMAC_CLK_RMII_DIV2		GRF_BIT(5)
+#define RV1126B_GMAC_CLK_RMII_DIV20		GRF_CLR_BIT(5)
+#define RV1126B_GMAC_CLK_RMII_GATE		GRF_BIT(4)
+#define RV1126B_GMAC_CLK_RMII_NOGATE		GRF_CLR_BIT(4)
+#define RV1126B_GMAC_PHY_INTF_SEL_RMII		GRF_BIT(3)
+#define RV1126B_GMAC_PHY_INTF_SEL_RGMII		GRF_CLR_BIT(3)
+
+#define RV1126B_VI_GRF_RKMACPHY_CON0		0x00b4
+#define RV1126B_RKMACPHY_PHY_ID			FIELD_PREP(GENMASK(26, 5), 0x200680)
+#define RV1126B_RKMACPHY_PHY_ADDR		FIELD_PREP(GENMASK(4, 0), 2)
+
+#define RV1126B_VI_GRF_RKMACPHY_CON1		0x00b8
+#define RV1126B_RKMACPHY_DISABLE		FIELD_PREP(BIT(31), 0)
+#define RV1126B_RKMACPHY_ENABLE			FIELD_PREP(BIT(31), 1)
+#define RV1126B_RKMACPHY_PHY_REVISION		FIELD_PREP(GENMASK(9, 6), 0x1)
+#define RV1126B_RKMACPHY_PHY_MODEL		FIELD_PREP(GENMASK(5, 0), 0x10)
+
+#define RV1126B_VI_GRF_RKMACPHY_CON2		0x00bc
+#define RV1126B_RKMACPHY_CLK_24M		FIELD_PREP(GENMASK(11, 9), 0)
+#define RV1126B_RKMACPHY_CLK_50M		FIELD_PREP(GENMASK(11, 9), 4)
+#define RV1126B_RKMACPHY_CLK_SEL_INPUT		FIELD_PREP(BIT(8), 0)
+#define RV1126B_RKMACPHY_CLK_SEL_OUTPUT		FIELD_PREP(BIT(8), 1)
+
+#define RV1126B_GPIO5_IOC_GMACIO_M1_CON0	0x30ba8
+#define RV1126B_GPIO6_IOC_GMACIO_M0_CON0	0x38ba0
+#define RV1126B_GMAC_RXCLK_DLY_ENABLE		GRF_BIT(1)
+#define RV1126B_GMAC_RXCLK_DLY_DISABLE		GRF_CLR_BIT(1)
+#define RV1126B_GMAC_TXCLK_DLY_ENABLE		GRF_BIT(0)
+#define RV1126B_GMAC_TXCLK_DLY_DISABLE		GRF_CLR_BIT(0)
+
+#define RV1126B_GPIO5_IOC_GMACIO_M1_CON1	0x30bac
+#define RV1126B_GPIO6_IOC_GMACIO_M0_CON1	0x38ba4
+#define RV1126B_GMAC_CLK_RX_DL_CFG(val)		HIWORD_UPDATE(val, 0x7F, 8)
+#define RV1126B_GMAC_CLK_TX_DL_CFG(val)		HIWORD_UPDATE(val, 0x7F, 0)
+
+static int rv1126b_set_to_rgmii(struct udevice *dev,
+				int tx_delay, int rx_delay)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+
+	regmap_write(data->grf, RV1126B_VI_GRF_GMAC_CON0,
+		     RV1126B_GMAC_PHY_INTF_SEL_RGMII);
+
+	regmap_write(data->php_grf, RV1126B_GPIO5_IOC_GMACIO_M1_CON1,
+		     DELAY_ENABLE(RV1126B, tx_delay, rx_delay));
+	regmap_write(data->php_grf, RV1126B_GPIO6_IOC_GMACIO_M0_CON1,
+		     DELAY_ENABLE(RV1126B, tx_delay, rx_delay));
+
+	regmap_write(data->php_grf, RV1126B_GPIO5_IOC_GMACIO_M1_CON0,
+		     RV1126B_GMAC_CLK_TX_DL_CFG(tx_delay) |
+		     RV1126B_GMAC_CLK_RX_DL_CFG(rx_delay));
+	regmap_write(data->php_grf, RV1126B_GPIO6_IOC_GMACIO_M0_CON0,
+		     RV1126B_GMAC_CLK_TX_DL_CFG(tx_delay) |
+		     RV1126B_GMAC_CLK_RX_DL_CFG(rx_delay));
+
+	return 0;
+}
+
+static int rv1126b_set_to_rmii(struct udevice *dev)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+
+	regmap_write(data->grf, RV1126B_VI_GRF_GMAC_CON0,
+		     RV1126B_GMAC_PHY_INTF_SEL_RMII);
+
+	return 0;
+}
+
+static int rv1126b_set_gmac_speed(struct udevice *dev)
+{
+	struct eqos_priv *eqos = dev_get_priv(dev);
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val;
+
+	switch (eqos->phy->speed) {
+	case SPEED_10:
+		if (pdata->phy_interface == PHY_INTERFACE_MODE_RMII)
+			val = RV1126B_GMAC_CLK_RMII_DIV20;
+		else
+			val = RV1126B_GMAC_CLK_RGMII_DIV50;
+		break;
+	case SPEED_100:
+		if (pdata->phy_interface == PHY_INTERFACE_MODE_RMII)
+			val = RV1126B_GMAC_CLK_RMII_DIV2;
+		else
+			val = RV1126B_GMAC_CLK_RGMII_DIV5;
+		break;
+	case SPEED_1000:
+		if (pdata->phy_interface != PHY_INTERFACE_MODE_RMII)
+			val = RV1126B_GMAC_CLK_RGMII_DIV1;
+		else
+			return -EINVAL;
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	regmap_write(data->grf, RV1126B_VI_GRF_GMAC_CON0, val);
+
+	return 0;
+}
+
+static void rv1126b_set_clock_selection(struct udevice *dev, bool enable)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val;
+
+	if (data->integrated_phy) {
+		val = RV1126B_RKMACPHY_CLK_24M;
+		val |= data->clock_input ? RV1126B_RKMACPHY_CLK_SEL_INPUT :
+					   RV1126B_RKMACPHY_CLK_SEL_OUTPUT;
+		regmap_write(data->grf, RV1126B_VI_GRF_RKMACPHY_CON2, val);
+
+		val = RV1126B_RKMACPHY_PHY_ID | RV1126B_RKMACPHY_PHY_ADDR;
+		regmap_write(data->grf, RV1126B_VI_GRF_RKMACPHY_CON0, val);
+
+		val = RV1126B_RKMACPHY_PHY_REVISION | RV1126B_RKMACPHY_PHY_MODEL;
+		val |= enable ? RV1126B_RKMACPHY_ENABLE :
+				RV1126B_RKMACPHY_DISABLE;
+		regmap_write(data->grf, RV1126B_VI_GRF_RKMACPHY_CON1, val);
+	}
+
+	val = data->integrated_phy ? RV1126B_GMAC_RKMACPHY_ENABLE :
+				     RV1126B_GMAC_RKMACPHY_DISABLE;
+	val |= data->clock_input ? RV1126B_GMAC_CLK_SELECT_IO :
+				   RV1126B_GMAC_CLK_SELECT_CRU;
+	val |= enable ? RV1126B_GMAC_CLK_RMII_NOGATE :
+			RV1126B_GMAC_CLK_RMII_GATE;
+	regmap_write(data->grf, RV1126B_VI_GRF_GMAC_CON0, val);
+}
+
 static const struct rk_gmac_ops rk_gmac_ops[] = {
 	{
 		.compatible = "rockchip,rk3506-gmac",
@@ -882,6 +1025,17 @@ static const struct rk_gmac_ops rk_gmac_ops[] = {
 			0x0, /* sentinel */
 		},
 	},
+	{
+		.compatible = "rockchip,rv1126b-gmac",
+		.set_to_rgmii = rv1126b_set_to_rgmii,
+		.set_to_rmii = rv1126b_set_to_rmii,
+		.set_gmac_speed = rv1126b_set_gmac_speed,
+		.set_clock_selection = rv1126b_set_clock_selection,
+		.regs = {
+			0x21c70000, /* gmac */
+			0x0, /* sentinel */
+		},
+	},
 	{ }
 };
 
@@ -950,7 +1104,8 @@ static int eqos_probe_resources_rk(struct udevice *dev)
 
 	if (device_is_compatible(dev, "rockchip,rk3588-gmac") ||
 	    device_is_compatible(dev, "rockchip,rk3576-gmac") ||
-	    device_is_compatible(dev, "rockchip,rk3562-gmac")) {
+	    device_is_compatible(dev, "rockchip,rk3562-gmac") ||
+	    device_is_compatible(dev, "rockchip,rv1126b-gmac")) {
 		data->php_grf =
 			syscon_regmap_lookup_by_phandle(dev, "rockchip,php-grf");
 		if (IS_ERR(data->php_grf)) {
