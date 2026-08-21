@@ -1496,6 +1496,13 @@ static int rv1126b_clk_bind(struct udevice *dev)
 	if (ret)
 		log_debug("Warning: sysreset bind failed: ret=%d\n", ret);
 
+	if (!CONFIG_IS_ENABLED(RESET_ROCKCHIP))
+		return 0;
+
+	ret = rv1126b_reset_bind_lut(dev, RV1126B_SOFTRST_CON00, 180226);
+	if (ret)
+		log_debug("Warning: software reset bind failed: ret=%d\n", ret);
+
 	return 0;
 }
 
