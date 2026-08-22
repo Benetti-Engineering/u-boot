@@ -1650,6 +1650,10 @@ static const struct udevice_id eqos_ids[] = {
 		.data = (ulong)&eqos_rockchip_config
 	},
 	{
+		.compatible = "rockchip,rk3572-gmac",
+		.data = (ulong)&eqos_rockchip_config
+	},
+	{
 		.compatible = "rockchip,rk3576-gmac",
 		.data = (ulong)&eqos_rockchip_config
 	},

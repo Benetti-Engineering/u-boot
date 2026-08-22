@@ -598,6 +598,122 @@ static int rk3568_set_gmac_speed(struct udevice *dev)
 	return 0;
 }
 
+#define RK3572_NVM0_GRF_GMAC1_CON		0x0020
+#define RK3572_PHP_GRF_GMAC0_CON		0x0070
+#define RK3572_GMAC_RGMII_MODE			\
+		(GRF_CLR_BIT(3) | GRF_BIT(9) | GRF_CLR_BIT(10) | GRF_CLR_BIT(11))
+#define RK3572_GMAC_RMII_MODE			\
+		(GRF_BIT(3) | GRF_CLR_BIT(9) | GRF_CLR_BIT(10) | GRF_BIT(11))
+#define RK3572_GMAC_CLK_SELECT_IO		GRF_BIT(7)
+#define RK3572_GMAC_CLK_SELECT_CRU		GRF_CLR_BIT(7)
+#define RK3572_GMAC_CLK_RGMII_DIV1		(GRF_CLR_BIT(6) | GRF_CLR_BIT(5))
+#define RK3572_GMAC_CLK_RGMII_DIV5		(GRF_BIT(6) | GRF_BIT(5))
+#define RK3572_GMAC_CLK_RGMII_DIV50		(GRF_BIT(6) | GRF_CLR_BIT(5))
+#define RK3572_GMAC_CLK_RMII_DIV2		GRF_BIT(5)
+#define RK3572_GMAC_CLK_RMII_DIV20		GRF_CLR_BIT(5)
+#define RK3572_GMAC_CLK_RMII_GATE		GRF_BIT(4)
+#define RK3572_GMAC_CLK_RMII_NOGATE		GRF_CLR_BIT(4)
+
+#define RK3572_VCCIO0_3_VO_IOC_CON1		0x10608
+#define RK3572_VCCIO1_2_4_VI_IOC_CON1		0x12604
+#define RK3572_VCCIO5_6_IOC_MISC0		0x14630
+#define RK3572_GMAC_CLK_RX_DL_CFG(val)		HIWORD_UPDATE(val, 0x7F, 8)
+#define RK3572_GMAC_CLK_TX_DL_CFG(val)		HIWORD_UPDATE(val, 0x7F, 0)
+#define RK3572_GMAC_RXCLK_DLY_ENABLE		GRF_BIT(15)
+#define RK3572_GMAC_RXCLK_DLY_DISABLE		GRF_CLR_BIT(15)
+#define RK3572_GMAC_TXCLK_DLY_ENABLE		GRF_BIT(7)
+#define RK3572_GMAC_TXCLK_DLY_DISABLE		GRF_CLR_BIT(7)
+
+static int rk3572_set_to_rgmii(struct udevice *dev,
+			       int tx_delay, int rx_delay)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val, reg;
+
+	reg = data->id == 1 ? RK3572_NVM0_GRF_GMAC1_CON :
+			      RK3572_PHP_GRF_GMAC0_CON;
+	regmap_write(data->grf, reg, RK3572_GMAC_RGMII_MODE);
+
+	val = RK3572_GMAC_CLK_RX_DL_CFG(rx_delay) |
+	      RK3572_GMAC_CLK_TX_DL_CFG(tx_delay) |
+	      DELAY_ENABLE(RK3572, tx_delay, rx_delay);
+	if (data->id == 1) {
+		regmap_write(data->php_grf, RK3572_VCCIO0_3_VO_IOC_CON1, val);
+		regmap_write(data->php_grf, RK3572_VCCIO5_6_IOC_MISC0, val);
+	} else {
+		regmap_write(data->php_grf, RK3572_VCCIO1_2_4_VI_IOC_CON1, val);
+	}
+
+	return 0;
+}
+
+static int rk3572_set_to_rmii(struct udevice *dev)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 reg;
+
+	reg = data->id == 1 ? RK3572_NVM0_GRF_GMAC1_CON :
+			      RK3572_PHP_GRF_GMAC0_CON;
+	regmap_write(data->grf, reg, RK3572_GMAC_RMII_MODE);
+
+	return 0;
+}
+
+static int rk3572_set_gmac_speed(struct udevice *dev)
+{
+	struct eqos_priv *eqos = dev_get_priv(dev);
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val, reg;
+
+	switch (eqos->phy->speed) {
+	case SPEED_10:
+		if (pdata->phy_interface == PHY_INTERFACE_MODE_RMII)
+			val = RK3572_GMAC_CLK_RMII_DIV20;
+		else
+			val = RK3572_GMAC_CLK_RGMII_DIV50;
+		break;
+	case SPEED_100:
+		if (pdata->phy_interface == PHY_INTERFACE_MODE_RMII)
+			val = RK3572_GMAC_CLK_RMII_DIV2;
+		else
+			val = RK3572_GMAC_CLK_RGMII_DIV5;
+		break;
+	case SPEED_1000:
+		if (pdata->phy_interface != PHY_INTERFACE_MODE_RMII)
+			val = RK3572_GMAC_CLK_RGMII_DIV1;
+		else
+			return -EINVAL;
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	reg = data->id == 1 ? RK3572_NVM0_GRF_GMAC1_CON :
+			      RK3572_PHP_GRF_GMAC0_CON;
+	regmap_write(data->grf, reg, val);
+
+	return 0;
+}
+
+static void rk3572_set_clock_selection(struct udevice *dev, bool enable)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val, reg;
+
+	val = data->clock_input ? RK3572_GMAC_CLK_SELECT_IO :
+				  RK3572_GMAC_CLK_SELECT_CRU;
+	val |= enable ? RK3572_GMAC_CLK_RMII_NOGATE :
+			RK3572_GMAC_CLK_RMII_GATE;
+
+	reg = data->id == 1 ? RK3572_NVM0_GRF_GMAC1_CON :
+			      RK3572_PHP_GRF_GMAC0_CON;
+	regmap_write(data->grf, reg, val);
+}
+
 /* VCCIO0_1_3_IOC */
 #define RK3576_VCCIO0_1_3_IOC_CON2		0x6408
 #define RK3576_VCCIO0_1_3_IOC_CON3		0x640c
@@ -1215,6 +1331,18 @@ static const struct rk_gmac_ops rk_gmac_ops[] = {
 		},
 	},
 	{
+		.compatible = "rockchip,rk3572-gmac",
+		.set_to_rgmii = rk3572_set_to_rgmii,
+		.set_to_rmii = rk3572_set_to_rmii,
+		.set_gmac_speed = rk3572_set_gmac_speed,
+		.set_clock_selection = rk3572_set_clock_selection,
+		.regs = {
+			0x29d20000, /* gmac0 */
+			0x2a040000, /* gmac1 */
+			0x0, /* sentinel */
+		},
+	},
+	{
 		.compatible = "rockchip,rk3576-gmac",
 		.set_to_rgmii = rk3576_set_to_rgmii,
 		.set_to_rmii = rk3576_set_to_rmii,
@@ -1339,6 +1467,7 @@ static int eqos_probe_resources_rk(struct udevice *dev)
 
 	if (device_is_compatible(dev, "rockchip,rk3588-gmac") ||
 	    device_is_compatible(dev, "rockchip,rk3576-gmac") ||
+	    device_is_compatible(dev, "rockchip,rk3572-gmac") ||
 	    device_is_compatible(dev, "rockchip,rk3562-gmac") ||
 	    device_is_compatible(dev, "rockchip,rv1126b-gmac")) {
 		data->php_grf =
