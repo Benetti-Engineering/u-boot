@@ -724,6 +724,71 @@ static void rk3588_set_clock_selection(struct udevice *dev, bool enable)
 	regmap_write(data->php_grf, RK3588_GRF_CLK_CON1, val);
 }
 
+#define RV1103B_SYSGRF_GMAC_CLK_CON	0x00a4
+#define RV1103B_GMAC_CLK_RMII_DIV2	GRF_BIT(2)
+#define RV1103B_GMAC_CLK_RMII_DIV20	GRF_CLR_BIT(2)
+#define RV1103B_GMAC_CLK_RMII_GATE	GRF_BIT(1)
+#define RV1103B_GMAC_CLK_RMII_NOGATE	GRF_CLR_BIT(1)
+
+#define RV1103B_SYSGRF_MACPHY_CON0	0x00b0
+#define RV1103B_MACPHY_PHY_ADDR		FIELD_PREP_WM16(GENMASK(14, 10), 2)
+#define RV1103B_MACPHY_CLKSEL_24M	FIELD_PREP_WM16(GENMASK(9, 7), 6)
+#define RV1103B_MACPHY_XMII_SEL		FIELD_PREP_WM16(GENMASK(6, 5), 2)
+#define RV1103B_MACPHY_POWERUP		FIELD_PREP_WM16(BIT(1), 0)
+#define RV1103B_MACPHY_SHUTDOWN		FIELD_PREP_WM16(BIT(1), 1)
+
+static int rv1103b_set_to_rgmii(struct udevice *dev,
+				int tx_delay, int rx_delay)
+{
+	return -EINVAL;
+}
+
+static int rv1103b_set_to_rmii(struct udevice *dev)
+{
+	return 0;
+}
+
+static int rv1103b_set_gmac_speed(struct udevice *dev)
+{
+	struct eqos_priv *eqos = dev_get_priv(dev);
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val;
+
+	switch (eqos->phy->speed) {
+	case SPEED_10:
+		val = RV1103B_GMAC_CLK_RMII_DIV20;
+		break;
+	case SPEED_100:
+		val = RV1103B_GMAC_CLK_RMII_DIV2;
+		break;
+	default:
+		return -EINVAL;
+	}
+
+	regmap_write(data->grf, RV1103B_SYSGRF_GMAC_CLK_CON, val);
+
+	return 0;
+}
+
+static void rv1103b_set_clock_selection(struct udevice *dev, bool enable)
+{
+	struct eth_pdata *pdata = dev_get_plat(dev);
+	struct rockchip_platform_data *data = pdata->priv_pdata;
+	u32 val;
+
+	val = RV1103B_MACPHY_PHY_ADDR |
+	      RV1103B_MACPHY_CLKSEL_24M |
+	      RV1103B_MACPHY_XMII_SEL;
+	val |= enable ? RV1103B_MACPHY_POWERUP :
+			RV1103B_MACPHY_SHUTDOWN;
+	regmap_write(data->grf, RV1103B_SYSGRF_MACPHY_CON0, val);
+
+	val = enable ? RV1103B_GMAC_CLK_RMII_NOGATE :
+		       RV1103B_GMAC_CLK_RMII_GATE;
+	regmap_write(data->grf, RV1103B_SYSGRF_GMAC_CLK_CON, val);
+}
+
 #define RV1106_VOGRF_GMAC_CLK_CON	0x0004
 #define RV1106_GMAC_CLK_SELECT_CRU	GRF_BIT(4)
 #define RV1106_GMAC_CLK_SELECT_IO	GRF_CLR_BIT(4)
@@ -1011,6 +1076,17 @@ static const struct rk_gmac_ops rk_gmac_ops[] = {
 		.regs = {
 			0xfe1b0000, /* gmac0 */
 			0xfe1c0000, /* gmac1 */
+			0x0, /* sentinel */
+		},
+	},
+	{
+		.compatible = "rockchip,rv1103b-gmac",
+		.set_to_rgmii = rv1103b_set_to_rgmii,
+		.set_to_rmii = rv1103b_set_to_rmii,
+		.set_gmac_speed = rv1103b_set_gmac_speed,
+		.set_clock_selection = rv1103b_set_clock_selection,
+		.regs = {
+			0x20800000, /* gmac */
 			0x0, /* sentinel */
 		},
 	},
