@@ -1539,6 +1539,13 @@ static int rk3562_clk_bind(struct udevice *dev)
 	if (ret)
 		log_debug("Warning: sysreset bind failed: ret=%d\n", ret);
 
+	if (!CONFIG_IS_ENABLED(RESET_ROCKCHIP))
+		return 0;
+
+	ret = rk3562_reset_bind_lut(dev, RK3562_SOFTRST_CON00, 49170);
+	if (ret)
+		log_debug("Warning: software reset bind failed: ret=%d\n", ret);
+
 	return 0;
 }
 
