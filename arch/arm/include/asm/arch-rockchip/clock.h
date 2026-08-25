@@ -237,6 +237,16 @@ int rk3506_reset_bind_lut(struct udevice *pdev, u32 reg_offset, u32 reg_number);
  */
 int rk3528_reset_bind_lut(struct udevice *pdev, u32 reg_offset, u32 reg_number);
 /*
+ * rk3562_reset_bind_lut() - Bind soft reset device as child of clock device
+ *                           using dedicated RK3562 lookup table
+ *
+ * @pdev: clock udevice
+ * @reg_offset: the first offset in cru for softreset registers
+ * @reg_number: the reg numbers of softreset registers
+ * Return: 0 success, or error value
+ */
+int rk3562_reset_bind_lut(struct udevice *pdev, u32 reg_offset, u32 reg_number);
+/*
  * rk3576_reset_bind_lut() - Bind soft reset device as child of clock device
  *			     using dedicated RK3576 lookup table
  *
