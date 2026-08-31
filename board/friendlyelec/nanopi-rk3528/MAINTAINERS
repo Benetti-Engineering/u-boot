@@ -1,0 +1,6 @@
+NANOPI-RK3528
+M:	Jonas Karlman <jonas@kwiboo.se>
+S:	Maintained
+N:	rk3528-nanopi
+F:	board/friendlyelec/nanopi-rk3528
+F:	configs/nanopi-zero2-rk3528_defconfig
