@@ -8,7 +8,6 @@
 #define _ASM_ARCH_CRU_RK3506_H
 
 #include <linux/bitops.h>
-#include <linux/bitfield.h>
 
 #define MHz		1000000
 #define KHz		1000
