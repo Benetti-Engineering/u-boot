@@ -57,6 +57,12 @@
 #define RK3538_OTPC_SBPI_CMD_VALID_PRE	0x02c0
 #define RK3538_OTPC_USER_Q		0x02d8
 
+#define RK3572_OTPC_AUTO_CTRL		0x0018
+#define RK3572_OTPC_AUTO_EN		0x002c
+#define RK3572_OTPC_INT_ST		0x0094
+#define RK3572_OTPC_DOUT0		0x00a0
+#define RK3572_AUTO_EN			0xffff
+
 #define RK3588_OTPC_AUTO_CTRL		0x0004
 #define RK3588_ADDR_SHIFT		16
 #define RK3588_ADDR(n)			((n) << RK3588_ADDR_SHIFT)
@@ -280,6 +286,29 @@ read_end:
 	return ret;
 }
 
+static int rockchip_rk3572_otp_read(struct udevice *dev, int offset,
+				    void *buf, int size)
+{
+	struct rockchip_otp_plat *otp = dev_get_plat(dev);
+	u32 *buffer = buf;
+	int ret;
+
+	while (size--) {
+		writel(RK3588_ADDR(offset++) | RK3588_BURST(1),
+		       otp->base + RK3572_OTPC_AUTO_CTRL);
+		writel(RK3572_AUTO_EN, otp->base + RK3572_OTPC_AUTO_EN);
+
+		ret = rockchip_otp_poll_timeout(otp, RK3588_RD_DONE,
+						RK3572_OTPC_INT_ST);
+		if (ret)
+			return ret;
+
+		*buffer++ = readl(otp->base + RK3572_OTPC_DOUT0);
+	}
+
+	return 0;
+}
+
 static int rockchip_rk3588_otp_read(struct udevice *dev, int offset,
 				    void *buf, int size)
 {
@@ -430,6 +459,13 @@ static const struct rockchip_otp_data rk3568_data = {
 	.block_size = 2,
 };
 
+static const struct rockchip_otp_data rk3572_data = {
+	.read = rockchip_rk3572_otp_read,
+	.offset = 0x700,
+	.size = 0x90,
+	.block_size = 4,
+};
+
 static const struct rockchip_otp_data rk3576_data = {
 	.read = rockchip_rk3588_otp_read,
 	.offset = 0x700,
@@ -478,6 +514,10 @@ static const struct udevice_id rockchip_otp_ids[] = {
 	{
 		.compatible = "rockchip,rk3568-otp",
 		.data = (ulong)&rk3568_data,
+	},
+	{
+		.compatible = "rockchip,rk3572-otp",
+		.data = (ulong)&rk3572_data,
 	},
 	{
 		.compatible = "rockchip,rk3576-otp",
