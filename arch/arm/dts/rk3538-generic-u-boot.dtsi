@@ -3,6 +3,14 @@
 
 #include "rk3538-u-boot.dtsi"
 
+&{/aliases} {
+	ethernet0 = &gmac1;
+};
+
+&gmac1 {
+	status = "okay";
+};
+
 &usb_host_ehci {
 	status = "okay";
 };
