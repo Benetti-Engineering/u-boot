@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 
+#include <dt-bindings/reset/rockchip,rv1103b-cru.h>
 #include "rockchip-u-boot.dtsi"
 
 / {
@@ -20,6 +21,11 @@
 	};
 
 	soc {
+		sys_grf: syscon@20150000 {
+			compatible = "rockchip,rv1103b-sys-grf", "syscon";
+			reg = <0x20150000 0x10000>;
+		};
+
 		rng: rng@20690000 {
 			compatible = "rockchip,rkrng";
 			reg = <0x20690000 0x200>;
@@ -40,6 +46,56 @@
 			reset-names = "saradc-apb";
 			#io-channel-cells = <1>;
 			status = "disabled";
+		};
+
+		usb_drd_dwc3: usb@20b00000 {
+			compatible = "rockchip,rv1103b-dwc3",
+				     "rockchip,rk3576-dwc3",
+				     "snps,dwc3";
+			reg = <0x20b00000 0x100000>;
+			clocks = <&cru CLK_REF_USBOTG>, <&cru CLK_UTMI_USBOTG>,
+				 <&cru ACLK_USBOTG>;
+			clock-names = "ref_clk", "utmi", "bus_clk";
+			dr_mode = "otg";
+			interrupts = <GIC_SPI 15 IRQ_TYPE_LEVEL_HIGH>;
+			maximum-speed = "high-speed";
+			phys = <&usb2phy_otg>;
+			phy-names = "usb2-phy";
+			phy_type = "utmi_wide";
+			resets = <&cru SRST_A_USBOTG>;
+			snps,dis-del-phy-power-chg-quirk;
+			snps,dis_enblslpm_quirk;
+			snps,dis-tx-ipgap-linecheck-quirk;
+			snps,dis-u2-freeclk-exists-quirk;
+			snps,dis_u2_susphy_quirk;
+			snps,parkmode-disable-hs-quirk;
+			snps,usb2-gadget-lpm-disable;
+			snps,usb2-lpm-disable;
+			status = "disabled";
+		};
+
+		usb2phy: usb2phy@20e10000 {
+			compatible = "rockchip,rv1103b-usb2phy";
+			reg = <0x20e10000 0x8000>;
+			clocks = <&cru CLK_REF_USBPHY>, <&cru PCLK_USBPHY>;
+			clock-names = "phyclk", "pclk";
+			#clock-cells = <0>;
+			clock-output-names = "clk_usbphy_480m";
+			resets = <&cru SRST_USBPHY_POR>, <&cru SRST_USBPHY_OTG>;
+			reset-names = "phy", "apb";
+			rockchip,usbgrf = <&sys_grf>;
+			status = "disabled";
+
+			usb2phy_otg: otg-port {
+				interrupts = <GIC_SPI 99 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 102 IRQ_TYPE_LEVEL_HIGH>;
+				interrupt-names = "otg-bvalid", "otg-id",
+						  "linestate", "disconnect";
+				#phy-cells = <0>;
+				status = "disabled";
+			};
 		};
 	};
 };

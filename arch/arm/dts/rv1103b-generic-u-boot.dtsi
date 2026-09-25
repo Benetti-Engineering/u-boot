@@ -7,3 +7,16 @@
 	vdd-microvolts = <1800000>;
 	status = "okay";
 };
+
+&usb_drd_dwc3 {
+	dr_mode = "peripheral";
+	status = "okay";
+};
+
+&usb2phy {
+	status = "okay";
+};
+
+&usb2phy_otg {
+	status = "okay";
+};
