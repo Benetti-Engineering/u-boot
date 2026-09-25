@@ -2,6 +2,36 @@
 
 #include "rv1126b-u-boot.dtsi"
 
+&{/aliases} {
+	ethernet0 = &gmac;
+};
+
+&gmac {
+	phy-handle = <&rgmii_phy>;
+	phy-mode = "rgmii-rxid";
+	pinctrl-names = "default";
+	pinctrl-0 = <&ethm0_miim>, <&ethm0_mclk>,
+		    <&ethm0_rx_bus2>, <&ethm0_tx_bus2>,
+		    <&ethm0_rgmii_clk>, <&ethm0_rgmii_bus>,
+		    <&eth_clk_25mm0_out>;
+	clock_in_out = "output";
+	tx_delay = <0x20>;
+	status = "okay";
+};
+
+&mdio {
+	rgmii_phy: ethernet-phy@1 {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <1>;
+		assigned-clocks = <&cru CLK_MAC_OUT2IO>;
+		assigned-clock-rates = <25000000>;
+		clocks = <&cru CLK_MAC_OUT2IO>;
+		reset-assert-us = <20000>;
+		reset-deassert-us = <100000>;
+		reset-gpios = <&gpio6 RK_PB6 GPIO_ACTIVE_LOW>;
+	};
+};
+
 &usb_host_ehci {
 	status = "okay";
 };
