@@ -317,6 +317,10 @@ config RTL8201F_PHY_S700_RMII_TIMINGS
 	  based cubieboard7. Exact timing requiremnets seems to be SoC specific
 	  (and it's undocumented) that comes from vendor code itself.
 
+config PHY_ROCKCHIP_RK630
+	bool "Rockchip RK630 Ethernet PHYs support"
+	imply NVMEM
+
 config PHY_SMSC
 	bool  "Microchip(SMSC) Ethernet PHYs support"
 
