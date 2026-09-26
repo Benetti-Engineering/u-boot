@@ -790,6 +790,13 @@ static int rv1103b_clk_bind(struct udevice *dev)
 	if (ret)
 		log_debug("Warning: sysreset bind failed: ret=%d\n", ret);
 
+	if (!CONFIG_IS_ENABLED(RESET_ROCKCHIP))
+		return 0;
+
+	ret = rv1103b_reset_bind_lut(dev, RV1103B_PERI_SOFTRST_CON00, 524294);
+	if (ret)
+		log_debug("Warning: software reset bind failed: ret=%d\n", ret);
+
 	return 0;
 }
 
