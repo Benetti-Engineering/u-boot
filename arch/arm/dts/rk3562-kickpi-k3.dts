@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "rk3562-generic.dts"
+
+/ {
+	model = "KickPi K3";
+	compatible = "kickpi,k3", "rockchip,rk3562";
+
+	aliases {
+		i2c0 = &i2c0;
+	};
+};
+
+&i2c0 {
+	status = "okay";
+};
