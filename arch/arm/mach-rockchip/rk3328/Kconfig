@@ -25,13 +25,13 @@ config TPL_LDSCRIPT
 	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
 
 config TPL_MAX_SIZE
-	default 0x7000
+	default 0x8000
 
 config TPL_TEXT_BASE
 	default 0xff091000
 
 config TPL_STACK
-	default 0xff098000
+	default 0xff099000
 
 config TPL_SYS_MALLOC_F_LEN
 	default 0x800

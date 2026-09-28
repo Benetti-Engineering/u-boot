@@ -49,7 +49,7 @@ config SPL_STACK_R_ADDR
 	default 0x04000000
 
 config TPL_MAX_SIZE
-	default 0x7000
+	default 0xf000
 
 config TPL_STACK
 	default 0xff8d0000
