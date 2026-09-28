@@ -85,6 +85,7 @@ config TPL_SYS_MALLOC_SIMPLE
 
 config TPL_SEPARATE_BSS
 	bool "BSS section is in a different memory region from text"
+	default n if ARCH_ROCKCHIP
 	default y if SPL_SEPARATE_BSS
 	help
 	  Some platforms need a large BSS region in TPL and can provide this

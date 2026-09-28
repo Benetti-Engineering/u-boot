@@ -74,9 +74,6 @@ config SYS_MALLOC_F_LEN
 config SPL_SERIAL
 	default y
 
-config TPL_LDSCRIPT
-	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
-
 config TPL_MAX_SIZE
 	default 0x3000
 

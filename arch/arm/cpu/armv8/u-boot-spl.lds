@@ -13,9 +13,9 @@
 
 MEMORY { .sram : ORIGIN = IMAGE_TEXT_BASE,
 		LENGTH = IMAGE_MAX_SIZE }
-#ifdef CONFIG_SPL_SEPARATE_BSS
-MEMORY { .sdram : ORIGIN = CONFIG_SPL_BSS_START_ADDR,
-		LENGTH = CONFIG_SPL_BSS_MAX_SIZE }
+#if CONFIG_IS_ENABLED(SEPARATE_BSS)
+MEMORY { .sdram : ORIGIN = CONFIG_VAL(BSS_START_ADDR),
+		LENGTH = CONFIG_VAL(BSS_MAX_SIZE) }
 #endif
 
 OUTPUT_FORMAT("elf64-littleaarch64", "elf64-littleaarch64", "elf64-littleaarch64")
@@ -41,7 +41,7 @@ SECTIONS
 		*(.data*)
 	} >.sram
 
-#ifdef CONFIG_SPL_RECOVER_DATA_SECTION
+#if CONFIG_IS_ENABLED(RECOVER_DATA_SECTION)
 	.data_save : {
 		*(.__data_save_start)
 		. = SIZEOF(.data);
@@ -67,7 +67,7 @@ SECTIONS
 	_end = .;
 	_image_binary_end = .;
 
-#ifdef CONFIG_SPL_SEPARATE_BSS
+#if CONFIG_IS_ENABLED(SEPARATE_BSS)
 	.bss : {
 		__bss_start = .;
 		*(.bss*)
