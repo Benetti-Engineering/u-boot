@@ -144,6 +144,9 @@ config SYS_SOC
 config TPL_LDSCRIPT
 	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
 
+config TPL_MAX_SIZE
+	default 0x2e000
+
 config TPL_STACK
 	default 0xff8f0000
 
