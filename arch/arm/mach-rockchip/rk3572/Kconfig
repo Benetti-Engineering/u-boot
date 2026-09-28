@@ -9,9 +9,6 @@ config ROCKCHIP_STIMER_BASE
 config SYS_SOC
 	default "rk3572"
 
-config TPL_LDSCRIPT
-	default "arch/arm/mach-rockchip/u-boot-tpl-v8.lds"
-
 config TPL_TEXT_BASE
 	default 0x3ff81000
 
