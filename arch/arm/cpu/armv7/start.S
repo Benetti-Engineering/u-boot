@@ -36,8 +36,30 @@
 	.global	switch_to_hypervisor_ret
 #endif
 
+#ifdef CONFIG_TPL_BUILD
+	.align 2
+	.global debug_boot_args
+debug_boot_args:
+	.rept 8
+	.word 0
+	.endr
+END(debug_boot_args)
+#endif
+
 reset:
 	/* Allow the board to save important registers */
+#ifdef CONFIG_TPL_BUILD
+	mov	r7, sp
+	adr	r8, debug_boot_args
+	str	r0, [r8]
+	str	r1, [r8, #4]
+	str	r2, [r8, #8]
+	str	r3, [r8, #12]
+	str	r4, [r8, #16]
+	str	r5, [r8, #20]
+	str	r6, [r8, #24]
+	str	r7, [r8, #28]
+#endif
 	b	save_boot_params
 save_boot_params_ret:
 #ifdef CONFIG_POSITION_INDEPENDENT

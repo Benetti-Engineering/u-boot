@@ -18,6 +18,8 @@
 #include <asm/arch-rockchip/timer.h>
 #include <linux/bitops.h>
 
+extern u32 debug_boot_args[];
+
 int sdram_init(void);
 
 __weak void tpl_board_init(void);
@@ -37,6 +39,21 @@ void board_init_f(ulong dummy)
 	if (CONFIG_IS_ENABLED(BANNER_PRINT))
 		printascii("\nU-Boot " PHASE_NAME " " PLAIN_VERSION
 			   " (" U_BOOT_DATE " - " U_BOOT_TIME ")\n");
+
+	if (IS_ENABLED(CONFIG_TPL_BUILD)) {
+		for (int i = 0; i < 8; i++) {
+			printdec(i);
+			printascii(": ");
+			if (IS_ENABLED(CONFIG_ARM64)) {
+				printhex8(debug_boot_args[i*2 + 1]);
+				printascii(" ");
+				printhex8(debug_boot_args[i*2]);
+			} else {
+				printhex8(debug_boot_args[i]);
+			}
+			printascii("\n");
+		}
+	}
 
 	/* Init secure timer */
 	rockchip_stimer_init();

@@ -52,8 +52,26 @@ _bss_start_ofs:
 _bss_end_ofs:
 	.quad	__bss_end - _start
 
+#ifdef CONFIG_TPL_BUILD
+	.align 3
+.globl	debug_boot_args
+debug_boot_args:
+	.rept 8
+	.quad 0
+	.endr
+END(debug_boot_args)
+#endif
+
 reset:
 	/* Allow the board to save important registers */
+#ifdef CONFIG_TPL_BUILD
+	mov	x7, sp
+	adr	x8, debug_boot_args
+	stp	x0, x1, [x8], #16
+	stp	x2, x3, [x8], #16
+	stp	x4, x5, [x8], #16
+	stp	x6, x7, [x8], #16
+#endif
 	b	save_boot_params
 .globl	save_boot_params_ret
 save_boot_params_ret:
