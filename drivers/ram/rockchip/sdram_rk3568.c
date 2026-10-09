@@ -29,7 +29,7 @@ static const struct udevice_id rk3568_dmc_ids[] = {
 	{ }
 };
 
-U_BOOT_DRIVER(dmc_rk3568) = {
+U_BOOT_DRIVER(rockchip_rk3568_dmc) = {
 	.name = "rockchip_rk3568_dmc",
 	.id = UCLASS_RAM,
 	.of_match = rk3568_dmc_ids,
