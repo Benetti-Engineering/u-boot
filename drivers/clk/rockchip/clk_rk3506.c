@@ -932,7 +932,6 @@ static ulong rk3506_clk_get_rate(struct clk *clk)
 	case HCLK_LSPERI_ROOT:
 		rate = rk3506_peri_get_rate(priv, clk->id);
 		break;
-	case HCLK_SDMMC:
 	case CCLK_SRC_SDMMC:
 		rate = rk3506_sdmmc_get_rate(priv, clk->id);
 		break;
@@ -1005,7 +1004,6 @@ static ulong rk3506_clk_set_rate(struct clk *clk, ulong rate)
 	case HCLK_LSPERI_ROOT:
 		ret = rk3506_peri_set_rate(priv, clk->id, rate);
 		break;
-	case HCLK_SDMMC:
 	case CCLK_SRC_SDMMC:
 		ret = rk3506_sdmmc_set_rate(priv, clk->id, rate);
 		break;
