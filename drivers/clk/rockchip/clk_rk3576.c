@@ -2443,7 +2443,6 @@ static void rk3576_clk_init(struct rk3576_clk_priv *priv)
 static int rk3576_clk_probe(struct udevice *dev)
 {
 	struct rk3576_clk_priv *priv = dev_get_priv(dev);
-	__maybe_unused int ret;
 
 #ifdef CONFIG_SPL_BUILD
 	/* relase presetn_bigcore_biu/cru/grf */
@@ -2469,8 +2468,8 @@ static int rk3576_clk_probe(struct udevice *dev)
 	rockchip_pll_set_rate(&rk3576_pll_clks[BPLL], priv->cru,
 			      BPLL, LPLL_HZ);
 	if (!priv->armclk_enter_hz) {
-		ret = rockchip_pll_set_rate(&rk3576_pll_clks[LPLL], priv->cru,
-					    LPLL, LPLL_HZ);
+		rockchip_pll_set_rate(&rk3576_pll_clks[LPLL], priv->cru,
+				      LPLL, LPLL_HZ);
 		priv->armclk_enter_hz =
 			rockchip_pll_get_rate(&rk3576_pll_clks[LPLL],
 					      priv->cru, LPLL);
