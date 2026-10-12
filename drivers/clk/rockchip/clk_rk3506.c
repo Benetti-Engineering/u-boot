@@ -93,11 +93,11 @@ static ulong rk3506_armclk_get_rate(struct rk3506_clk_priv *priv)
 	sel = FIELD_GET(CLK_CORE_SRC_SEL_MASK, con);
 	div = FIELD_GET(CLK_CORE_SRC_DIV_MASK, con);
 
-	if (sel == CLK_CORE_SEL_GPLL)
+	if (sel == CLK_CORE_SRC_SEL_GPLL)
 		prate = priv->gpll_hz;
-	else if (sel ==  CLK_CORE_SEL_V0PLL)
+	else if (sel ==  CLK_CORE_SRC_SEL_V0PLL)
 		prate = priv->v0pll_hz;
-	else if (sel ==  CLK_CORE_SEL_V1PLL)
+	else if (sel ==  CLK_CORE_SRC_SEL_V1PLL)
 		prate = priv->v1pll_hz;
 	else
 		return -EINVAL;
@@ -127,15 +127,15 @@ static ulong rk3506_armclk_set_rate(struct rk3506_clk_priv *priv, ulong new_rate
 	}
 
 	if (new_rate == 589824000 || new_rate == 1179648000) {
-		sel = CLK_CORE_SEL_V0PLL;
+		sel = CLK_CORE_SRC_SEL_V0PLL;
 		div = DIV_ROUND_UP(priv->v0pll_hz, new_rate);
 		prate = priv->v0pll_hz;
 	} else if (new_rate == 903168000) {
-		sel = CLK_CORE_SEL_V1PLL;
+		sel = CLK_CORE_SRC_SEL_V1PLL;
 		div = DIV_ROUND_UP(priv->v1pll_hz, new_rate);
 		prate = priv->v1pll_hz;
 	} else {
-		sel = CLK_CORE_SEL_GPLL;
+		sel = CLK_CORE_SRC_SEL_GPLL;
 		div = DIV_ROUND_UP(priv->gpll_hz, new_rate);
 		prate = priv->gpll_hz;
 	}
@@ -243,28 +243,28 @@ static ulong rk3506_bus_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	switch (clk_id) {
 	case ACLK_BUS_ROOT:
 		con = readl(RK3506_CLKSEL_CON(21));
-		sel = FIELD_GET(ACLK_BUS_SEL_MASK, con);
-		div = FIELD_GET(ACLK_BUS_DIV_MASK, con);
+		sel = FIELD_GET(ACLK_BUS_ROOT_SEL_MASK, con);
+		div = FIELD_GET(ACLK_BUS_ROOT_DIV_MASK, con);
 		break;
 	case HCLK_BUS_ROOT:
 		con = readl(RK3506_CLKSEL_CON(21));
-		sel = FIELD_GET(HCLK_BUS_SEL_MASK, con);
-		div = FIELD_GET(HCLK_BUS_DIV_MASK, con);
+		sel = FIELD_GET(HCLK_BUS_ROOT_SEL_MASK, con);
+		div = FIELD_GET(HCLK_BUS_ROOT_DIV_MASK, con);
 		break;
 	case PCLK_BUS_ROOT:
 		con = readl(RK3506_CLKSEL_CON(22));
-		sel = FIELD_GET(PCLK_BUS_SEL_MASK, con);
-		div = FIELD_GET(PCLK_BUS_DIV_MASK, con);
+		sel = FIELD_GET(PCLK_BUS_ROOT_SEL_MASK, con);
+		div = FIELD_GET(PCLK_BUS_ROOT_DIV_MASK, con);
 		break;
 	default:
 		return -ENOENT;
 	}
 
-	if (sel == ACLK_BUS_SEL_GPLL_DIV)
+	if (sel == CLK_BUS_ROOT_SEL_GPLL_DIV)
 		prate = priv->gpll_div_hz;
-	else if (sel == ACLK_BUS_SEL_V0PLL_DIV)
+	else if (sel == CLK_BUS_ROOT_SEL_V0PLL_DIV)
 		prate = priv->v0pll_div_hz;
-	else if (sel == ACLK_BUS_SEL_V1PLL_DIV)
+	else if (sel == CLK_BUS_ROOT_SEL_V1PLL_DIV)
 		prate = priv->v1pll_div_hz;
 	else
 		return -EINVAL;
@@ -278,13 +278,13 @@ static ulong rk3506_bus_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	u32 div, sel;
 
 	if (priv->v0pll_div_hz % rate == 0) {
-		sel = ACLK_BUS_SEL_V0PLL_DIV;
+		sel = CLK_BUS_ROOT_SEL_V0PLL_DIV;
 		div = DIV_ROUND_UP(priv->v0pll_div_hz, rate);
 	} else if (priv->v1pll_div_hz % rate == 0) {
-		sel = ACLK_BUS_SEL_V1PLL_DIV;
+		sel = CLK_BUS_ROOT_SEL_V1PLL_DIV;
 		div = DIV_ROUND_UP(priv->v1pll_div_hz, rate);
 	} else {
-		sel = ACLK_BUS_SEL_GPLL_DIV;
+		sel = CLK_BUS_ROOT_SEL_GPLL_DIV;
 		div = DIV_ROUND_UP(priv->gpll_div_hz, rate);
 	}
 	assert(div - 1 <= 31);
@@ -292,21 +292,21 @@ static ulong rk3506_bus_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	switch (clk_id) {
 	case ACLK_BUS_ROOT:
 		rk_clrsetreg(RK3506_CLKSEL_CON(21),
-			     ACLK_BUS_SEL_MASK | ACLK_BUS_DIV_MASK,
-			     FIELD_PREP(ACLK_BUS_SEL_MASK, sel) |
-			     FIELD_PREP(ACLK_BUS_DIV_MASK, div - 1));
+			     ACLK_BUS_ROOT_SEL_MASK | ACLK_BUS_ROOT_DIV_MASK,
+			     FIELD_PREP(ACLK_BUS_ROOT_SEL_MASK, sel) |
+			     FIELD_PREP(ACLK_BUS_ROOT_DIV_MASK, div - 1));
 		break;
 	case HCLK_BUS_ROOT:
 		rk_clrsetreg(RK3506_CLKSEL_CON(21),
-			     HCLK_BUS_SEL_MASK | HCLK_BUS_DIV_MASK,
-			     FIELD_PREP(HCLK_BUS_SEL_MASK, sel) |
-			     FIELD_PREP(HCLK_BUS_DIV_MASK, div - 1));
+			     HCLK_BUS_ROOT_SEL_MASK | HCLK_BUS_ROOT_DIV_MASK,
+			     FIELD_PREP(HCLK_BUS_ROOT_SEL_MASK, sel) |
+			     FIELD_PREP(HCLK_BUS_ROOT_DIV_MASK, div - 1));
 		break;
 	case PCLK_BUS_ROOT:
 		rk_clrsetreg(RK3506_CLKSEL_CON(22),
-			     PCLK_BUS_SEL_MASK | PCLK_BUS_DIV_MASK,
-			     FIELD_PREP(PCLK_BUS_SEL_MASK, sel) |
-			     FIELD_PREP(PCLK_BUS_DIV_MASK, div - 1));
+			     PCLK_BUS_ROOT_SEL_MASK | PCLK_BUS_ROOT_DIV_MASK,
+			     FIELD_PREP(PCLK_BUS_ROOT_SEL_MASK, sel) |
+			     FIELD_PREP(PCLK_BUS_ROOT_DIV_MASK, div - 1));
 		break;
 	default:
 		return -ENOENT;
@@ -323,23 +323,23 @@ static ulong rk3506_peri_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	switch (clk_id) {
 	case ACLK_HSPERI_ROOT:
 		con = readl(RK3506_CLKSEL_CON(49));
-		sel = FIELD_GET(ACLK_HSPERI_SEL_MASK, con);
-		div = FIELD_GET(ACLK_HSPERI_DIV_MASK, con);
+		sel = FIELD_GET(ACLK_HSPERI_ROOT_SEL_MASK, con);
+		div = FIELD_GET(ACLK_HSPERI_ROOT_DIV_MASK, con);
 		break;
 	case HCLK_LSPERI_ROOT:
 		con = readl(RK3506_CLKSEL_CON(29));
-		sel = FIELD_GET(HCLK_LSPERI_SEL_MASK, con);
-		div = FIELD_GET(HCLK_LSPERI_DIV_MASK, con);
+		sel = FIELD_GET(HCLK_LSPERI_ROOT_SEL_MASK, con);
+		div = FIELD_GET(HCLK_LSPERI_ROOT_DIV_MASK, con);
 		break;
 	default:
 		return -ENOENT;
 	}
 
-	if (sel == ACLK_HSPERI_SEL_GPLL_DIV)
+	if (sel == CLK_PERI_ROOT_SEL_GPLL_DIV)
 		prate = priv->gpll_div_hz;
-	else if (sel == ACLK_HSPERI_SEL_V0PLL_DIV)
+	else if (sel == CLK_PERI_ROOT_SEL_V0PLL_DIV)
 		prate = priv->v0pll_div_hz;
-	else if (sel == ACLK_HSPERI_SEL_V1PLL_DIV)
+	else if (sel == CLK_PERI_ROOT_SEL_V1PLL_DIV)
 		prate = priv->v1pll_div_hz;
 	else
 		return -EINVAL;
@@ -353,13 +353,13 @@ static ulong rk3506_peri_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	u32 div, sel;
 
 	if (priv->v0pll_div_hz % rate == 0) {
-		sel = ACLK_BUS_SEL_V0PLL_DIV;
+		sel = CLK_BUS_ROOT_SEL_V0PLL_DIV;
 		div = DIV_ROUND_UP(priv->v0pll_div_hz, rate);
 	} else if (priv->v1pll_div_hz % rate == 0) {
-		sel = ACLK_BUS_SEL_V1PLL_DIV;
+		sel = CLK_BUS_ROOT_SEL_V1PLL_DIV;
 		div = DIV_ROUND_UP(priv->v1pll_div_hz, rate);
 	} else {
-		sel = ACLK_BUS_SEL_GPLL_DIV;
+		sel = CLK_BUS_ROOT_SEL_GPLL_DIV;
 		div = DIV_ROUND_UP(priv->gpll_div_hz, rate);
 	}
 	assert(div - 1 <= 31);
@@ -367,15 +367,15 @@ static ulong rk3506_peri_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	switch (clk_id) {
 	case ACLK_HSPERI_ROOT:
 		rk_clrsetreg(RK3506_CLKSEL_CON(49),
-			     ACLK_HSPERI_SEL_MASK | ACLK_HSPERI_DIV_MASK,
-			     FIELD_PREP(ACLK_HSPERI_SEL_MASK, sel) |
-			     FIELD_PREP(ACLK_HSPERI_DIV_MASK, div - 1));
+			     ACLK_HSPERI_ROOT_SEL_MASK | ACLK_HSPERI_ROOT_DIV_MASK,
+			     FIELD_PREP(ACLK_HSPERI_ROOT_SEL_MASK, sel) |
+			     FIELD_PREP(ACLK_HSPERI_ROOT_DIV_MASK, div - 1));
 		break;
 	case HCLK_LSPERI_ROOT:
 		rk_clrsetreg(RK3506_CLKSEL_CON(29),
-			     HCLK_LSPERI_SEL_MASK | HCLK_LSPERI_DIV_MASK,
-			     FIELD_PREP(HCLK_LSPERI_SEL_MASK, sel) |
-			     FIELD_PREP(HCLK_LSPERI_DIV_MASK, div - 1));
+			     HCLK_LSPERI_ROOT_SEL_MASK | HCLK_LSPERI_ROOT_DIV_MASK,
+			     FIELD_PREP(HCLK_LSPERI_ROOT_SEL_MASK, sel) |
+			     FIELD_PREP(HCLK_LSPERI_ROOT_DIV_MASK, div - 1));
 		break;
 	default:
 		return -ENOENT;
@@ -390,8 +390,8 @@ static ulong rk3506_sdmmc_get_rate(struct rk3506_clk_priv *priv, ulong clk_id)
 	ulong prate;
 
 	con = readl(RK3506_CLKSEL_CON(49));
-	sel = FIELD_GET(CCLK_SDMMC_SEL_MASK, con);
-	div = FIELD_GET(CCLK_SDMMC_DIV_MASK, con);
+	sel = FIELD_GET(CCLK_SRC_SDMMC_SEL_MASK, con);
+	div = FIELD_GET(CCLK_SRC_SDMMC_DIV_MASK, con);
 
 	if (sel == CCLK_SDMMC_SEL_24M)
 		prate = OSC_HZ;
@@ -428,9 +428,9 @@ static ulong rk3506_sdmmc_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 	assert(div - 1 <= 63);
 
 	rk_clrsetreg(RK3506_CLKSEL_CON(49),
-		     CCLK_SDMMC_SEL_MASK | CCLK_SDMMC_DIV_MASK,
-		     FIELD_PREP(CCLK_SDMMC_SEL_MASK, sel) |
-		     FIELD_PREP(CCLK_SDMMC_DIV_MASK, div - 1));
+		     CCLK_SRC_SDMMC_SEL_MASK | CCLK_SRC_SDMMC_DIV_MASK,
+		     FIELD_PREP(CCLK_SRC_SDMMC_SEL_MASK, sel) |
+		     FIELD_PREP(CCLK_SRC_SDMMC_DIV_MASK, div - 1));
 
 	return rk3506_sdmmc_get_rate(priv, clk_id);
 }
@@ -1102,7 +1102,7 @@ static void rk3506_clk_init_xpl(void)
 	/* Change clk core src rate, sel=gpll, div=3 */
 	rk_clrsetreg(RK3506_CLKSEL_CON(15),
 		     CLK_CORE_SRC_SEL_MASK | CLK_CORE_SRC_DIV_MASK,
-		     FIELD_PREP(CLK_CORE_SRC_SEL_MASK, CLK_CORE_SEL_GPLL) |
+		     FIELD_PREP(CLK_CORE_SRC_SEL_MASK, CLK_CORE_SRC_SEL_GPLL) |
 		     FIELD_PREP(CLK_CORE_SRC_DIV_MASK, 3));
 }
 
