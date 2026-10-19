@@ -651,10 +651,10 @@ static ulong rk3506_pwm_set_rate(struct rk3506_clk_priv *priv, ulong clk_id,
 			     FIELD_PREP(CLK_PWM0_DIV_MASK, div - 1));
 		break;
 	case CLK_PWM1:
-		if (priv->v0pll_hz % rate == 0) {
+		if (priv->v0pll_div_hz % rate == 0) {
 			sel = CLK_PWM1_SEL_V0PLL_DIV;
 			div = DIV_ROUND_UP(priv->v0pll_div_hz, rate);
-		} else if (priv->v1pll_hz % rate == 0) {
+		} else if (priv->v1pll_div_hz % rate == 0) {
 			sel = CLK_PWM1_SEL_V1PLL_DIV;
 			div = DIV_ROUND_UP(priv->v1pll_div_hz, rate);
 		} else {
