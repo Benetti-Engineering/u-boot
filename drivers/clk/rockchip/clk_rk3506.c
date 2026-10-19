@@ -896,12 +896,6 @@ static ulong rk3506_clk_get_rate(struct clk *clk)
 	struct rk3506_clk_priv *priv = dev_get_priv(clk->dev);
 	ulong rate = 0;
 
-	if (!priv->gpll_hz || !priv->v0pll_hz || !priv->v1pll_hz) {
-		log_debug("gpll=%lu, v0pll=%lu, v1pll=%lu\n",
-			  priv->gpll_hz, priv->v0pll_hz, priv->v1pll_hz);
-		return -ENOENT;
-	}
-
 	switch (clk->id) {
 	case PLL_GPLL:
 		rate = priv->gpll_hz;
@@ -984,12 +978,6 @@ static ulong rk3506_clk_set_rate(struct clk *clk, ulong rate)
 {
 	struct rk3506_clk_priv *priv = dev_get_priv(clk->dev);
 	ulong ret = 0;
-
-	if (!priv->gpll_hz || !priv->v0pll_hz || !priv->v1pll_hz) {
-		log_debug("gpll=%lu, v0pll=%lu, v1pll=%lu\n",
-			  priv->gpll_hz, priv->v0pll_hz, priv->v1pll_hz);
-		return -ENOENT;
-	}
 
 	switch (clk->id) {
 	case ARMCLK:
