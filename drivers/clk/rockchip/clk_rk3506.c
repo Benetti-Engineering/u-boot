@@ -1068,14 +1068,6 @@ static const struct clk_ops rk3506_clk_ops = {
 	.set_rate = rk3506_clk_set_rate,
 };
 
-static void rk3506_clk_init(struct rk3506_clk_priv *priv)
-{
-	/* Initialize PLL rate cache */
-	rk3506_pll_get_rate(priv, CLK_GPLL_DIV_100M);
-	rk3506_pll_get_rate(priv, CLK_V0PLL_DIV);
-	rk3506_pll_get_rate(priv, CLK_V1PLL_DIV);
-}
-
 static void rk3506_clk_init_xpl(void)
 {
 	/* Init pka crypto rate, sel=v0pll, div=3 */
@@ -1093,7 +1085,10 @@ static int rk3506_clk_probe(struct udevice *dev)
 {
 	struct rk3506_clk_priv *priv = dev_get_priv(dev);
 
-	rk3506_clk_init(priv);
+	/* Initialize PLL rate cache */
+	rk3506_pll_get_rate(priv, CLK_GPLL_DIV_100M);
+	rk3506_pll_get_rate(priv, CLK_V0PLL_DIV);
+	rk3506_pll_get_rate(priv, CLK_V1PLL_DIV);
 
 	return 0;
 }
