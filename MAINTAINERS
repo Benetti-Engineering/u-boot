@@ -707,6 +707,13 @@ F:	drivers/pinctrl/sunxi/
 F:	drivers/video/sunxi/
 F:	tools/sunxi*
 
+ARM SYNAPTICS
+M:	Richard Genoud <richard.genoud@bootlin.com>
+M:	Terry Zhou <terryzhou05@gmail.com>
+S:	Maintained
+N:	synaptics
+N:	sl261[0-9]
+
 ARM TEGRA
 M:	Thierry Reding <treding@nvidia.com>
 M:	Svyatoslav Ryhel <clamor95@gmail.com>
