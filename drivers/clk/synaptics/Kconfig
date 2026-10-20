@@ -1,0 +1,13 @@
+config CLK_SL2610
+	bool "Synaptics SL2610 clock driver"
+	depends on CLK && ARCH_SYNAPTICS
+	select CLK_AUTO_ID
+	select CLK_CCF
+	select MFD_SL2610_SYSCON
+	select SYSCON
+	help
+	  This enables support for clock driver for SL2610 Synaptics SoCs.
+	  The driver handles clocks from soc, cpu, aio and system manager
+	  domains.
+	  The clock controller generates and supplies clocks to various
+	  peripherals within the SoC.
