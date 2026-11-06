@@ -87,3 +87,7 @@
 	vmmc-supply = <&sdio2_vmmc>;
 	vqmmc-supply = <&sdio2_vqmmc>;
 };
+
+&sm_wdt0 {
+	status = "okay";
+};
