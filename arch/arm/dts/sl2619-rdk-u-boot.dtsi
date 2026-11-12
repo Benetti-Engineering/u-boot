@@ -87,6 +87,7 @@
 	vmmc-supply = <&sdio2_vmmc>;
 	vqmmc-supply = <&sdio2_vqmmc>;
 	snps,no-phy;
+	snps,chip-ctrl = <&chip 0x40>;
 };
 
 &sm_wdt0 {
