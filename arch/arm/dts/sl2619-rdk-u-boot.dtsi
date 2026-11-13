@@ -86,6 +86,7 @@
 	fixed-voltage;
 	vmmc-supply = <&sdio2_vmmc>;
 	vqmmc-supply = <&sdio2_vqmmc>;
+	snps,no-phy;
 };
 
 &sm_wdt0 {
