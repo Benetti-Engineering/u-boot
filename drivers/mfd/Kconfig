@@ -2,3 +2,14 @@ config MFD_ATMEL_SMC
 	bool "Atmel Static Memory Controller driver"
 	help
 	  Say yes here to support Atmel Static Memory Controller driver.
+
+config MFD_SL2610_SYSCON
+	bool "Synaptics SL2610 system controller"
+	depends on ARCH_SYNAPTICS && OF_CONTROL && SYSCON
+
+	help
+	  Support the global and control register blocks on Synaptics SL2610
+	  SoCs. This binds the clock, reset and pin controllers provided by
+	  each register block.
+
+	  Say Y here to enable access to these functions on SL2610 systems.
