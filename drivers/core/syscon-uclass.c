@@ -146,6 +146,29 @@ struct regmap *syscon_regmap_lookup_by_phandle(struct udevice *dev,
 	return r;
 }
 
+struct regmap *syscon_regmap_lookup_by_phandle_args(struct udevice *dev,
+						    const char *name,
+						    int arg_count,
+						    unsigned int *out_args)
+{
+	struct ofnode_phandle_args args;
+	struct regmap *r;
+	int err;
+	int index;
+
+	err = dev_read_phandle_with_args(dev, name, NULL, arg_count, 0,
+					 &args);
+	if (err)
+		return ERR_PTR(err);
+
+	r = syscon_node_to_regmap(args.node);
+	for (index = 0; index < arg_count; index++)
+		out_args[index] = args.args[index];
+	ofnode_put(args.node);
+
+	return r;
+}
+
 int syscon_get_by_driver_data(ulong driver_data, struct udevice **devp)
 {
 	int ret;

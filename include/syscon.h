@@ -74,6 +74,25 @@ struct regmap *syscon_regmap_lookup_by_phandle(struct udevice *dev,
 					       const char *name);
 
 /**
+ * syscon_regmap_lookup_by_phandle_args() - Look up a controller by a phandle
+ *					    and read its arguments
+ *
+ * This operates by looking up the given name in the device (device
+ * tree property) of the device using the system controller. It then reads
+ * the arguments following the phandle and stores them in @out_args.
+ *
+ * @dev:	Device using the system controller
+ * @name:	Name of property referring to the system controller
+ * @arg_count:	Number of arguments to read after the phandle
+ * @out_args:	Returns the arguments following the phandle
+ * Return:	A pointer to the regmap if found, ERR_PTR(-ve) on error
+ */
+struct regmap *syscon_regmap_lookup_by_phandle_args(struct udevice *dev,
+						    const char *name,
+						    int arg_count,
+						    unsigned int *out_args);
+
+/**
  * syscon_get_first_range() - get the first memory range from a syscon regmap
  *
  * @driver_data:	Driver data value to look up
