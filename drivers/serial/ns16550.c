@@ -16,6 +16,7 @@
 #include <watchdog.h>
 #include <linux/err.h>
 #include <linux/types.h>
+#include <linux/bitops.h>
 #include <asm/io.h>
 
 #define UART_LCRVAL UART_LCR_8N1		/* 8 data, 1 stop, no parity */
@@ -48,6 +49,9 @@
 #define UART_MCRVAL             (UART_MCR_RTS)
 #endif
 #endif
+
+/* Offsets for the DesignWare specific registers */
+#define DW_UART_DLF	0xc0 /* Divisor Latch Fraction Register */
 
 #ifndef CFG_SYS_NS16550_IER
 #define CFG_SYS_NS16550_IER  0x00
@@ -411,6 +415,33 @@ int ns16550_serial_setbrg(struct udevice *dev, int baudrate)
 	struct ns16550_plat *plat = com_port->plat;
 	int clock_divisor;
 
+	/*
+	 * DesignWare UARTs have a fractional divisor (DLF) to generate an
+	 * accurate baud rate from low-frequency clocks (e.g. 25MHz for SL2610
+	 * sm_uart0 at 115200 baud). Mirror the Linux dw8250 driver: the integer
+	 * part is clock/(16*baud), the fraction is the remainder scaled by the
+	 * number of DLF bits.
+	 */
+	if (plat->dlf_size) {
+		unsigned int base_baud = baudrate * 16;
+		unsigned int frac;
+		int lcr_val;
+
+		clock_divisor = plat->clock / base_baud;
+		frac = DIV_ROUND_CLOSEST((plat->clock % base_baud) <<
+					 plat->dlf_size, base_baud);
+
+		lcr_val = serial_in(&com_port->lcr) & ~UART_LCR_BKSE;
+		serial_out(UART_LCR_BKSE | lcr_val, &com_port->lcr);
+		serial_out(clock_divisor & 0xff, &com_port->dll);
+		serial_out((clock_divisor >> 8) & 0xff, &com_port->dlm);
+		ns16550_writeb(com_port,
+			       DW_UART_DLF >> plat->reg_shift, frac);
+		serial_out(lcr_val, &com_port->lcr);
+
+		return 0;
+	}
+
 	clock_divisor = ns16550_calc_divisor(com_port, plat->clock, baudrate);
 
 	ns16550_setbrg(com_port, clock_divisor);
@@ -581,6 +612,26 @@ int ns16550_serial_of_to_plat(struct udevice *dev)
 	plat->fcr = UART_FCR_DEFVAL;
 	if (port_type == PORT_JZ4780)
 		plat->fcr |= UART_FCR_UME;
+
+	/*
+	 * DesignWare APB UARTs have an optional fractional divisor (DLF) which
+	 * is needed to generate an accurate baud rate from low-frequency clocks
+	 * (e.g. 25MHz for SL2610 sm_uart0 with 115200 baud). Probe how many
+	 * fraction bits are implemented by writing all ones and reading back,
+	 * like the Linux dw8250 driver, and preserve the firmware value.
+	 */
+	if (device_is_compatible(dev, "snps,dw-apb-uart")) {
+		struct ns16550 port = { .plat = plat };
+		int dlf = DW_UART_DLF >> plat->reg_shift;
+		int old_dlf = ns16550_readb(&port, dlf);
+		int reg;
+
+		ns16550_writeb(&port, dlf, 0xff);
+		reg = ns16550_readb(&port, dlf);
+		ns16550_writeb(&port, dlf, old_dlf);
+
+		plat->dlf_size = fls(reg);
+	}
 
 	return 0;
 }

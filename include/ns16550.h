@@ -66,6 +66,7 @@ enum ns16550_flags {
  * @clock:		UART base clock speed in Hz
  * @fcr:		Offset of FCR register (normally UART_FCR_DEFVAL)
  * @flags:		A few flags (enum ns16550_flags)
+ * @dlf_size:		Number of fractional divisor (DLF) bits, 0 if unsupported
  * @bdf:		PCI slot/function (pci_dev_t)
  */
 struct ns16550_plat {
@@ -77,6 +78,7 @@ struct ns16550_plat {
 	int clock;
 	u32 fcr;
 	int flags;
+	int dlf_size;
 #if defined(CONFIG_PCI) && defined(CONFIG_SPL)
 	int bdf;
 #endif
