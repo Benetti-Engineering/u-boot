@@ -47,6 +47,21 @@
 			mux-reg-masks = <0x0 0x30>;
 			status = "disabled";
 		};
+
+		ethernet1: ethernet@f7a06000 {
+			compatible = "syna,sl2610-dwmac";
+			reg = <0xf7a06000 0x2000>;
+			interrupts = <GIC_SPI 16 IRQ_TYPE_LEVEL_HIGH>;
+			interrupt-names = "macirq";
+			clocks = <&clk CLK_GETHRGMII1>,
+				 <&clk CLK_GETHRGMII1SYS>,
+				 <&clk CLK_GE1_PTP_REF>;
+			clock-names = "stmmaceth", "pclk", "ptp_ref";
+			resets = <&rst RST_SOC_GETH1>;
+			reset-names = "stmmaceth";
+			syna,syscon = <&chip 0xa3c>;
+			status = "disabled";
+		};
 	};
 };
 
@@ -55,6 +70,54 @@
 		groups = "GPIO12", "GPIO16", "GPIO17", "GPIO18", "GPIO19",
 			 "GPIO20", "GPIO21", "GPIO22";
 		function = "sdio2";
+	};
+
+	rgmii1_pmux: rgmii1-pmux {
+		groups = "GPIO33", "GPIO34", "GPIO35", "GPIO36", "GPIO37",
+			 "GPIO38", "GPIO39", "GPIO40", "GPIO41", "GPIO42",
+			 "GPIO43", "GPIO44", "GPIO45";
+		function = "rgmii1";
+	};
+
+	eth1_rx_pmux: eth1-rx-pmux {
+		groups = "GPIO52", "GPIO53", "GPIO54", "GPIO55", "GPIO56",
+			 "GPIO59";
+		function = "rgmii2";
+	};
+
+	eth1_tx_pmux: eth1-tx-pmux {
+		groups = "GPIO48", "GPIO49", "GPIO50", "GPIO51", "GPIO57",
+			 "GPIO58";
+		function = "rgmii2";
+		drive-strength = <10>;
+		input-disable;
+	};
+
+	rgmii_mdio_pmux: rgmii-mdio-pmux {
+		groups = "GPIO31", "GPIO32";
+		function = "rgmii";
+	};
+};
+
+&ethernet1 {
+	status = "okay";
+	phy-mode = "rgmii-id";
+	phy-handle = <&phy1>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&eth1_rx_pmux>, <&eth1_tx_pmux>,
+		    <&rgmii_mdio_pmux>;
+
+	mdio {
+		compatible = "snps,dwmac-mdio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		phy1: ethernet-phy@0 {
+			reg = <0>;
+			reset-gpios = <&portf 3 GPIO_ACTIVE_HIGH>;
+			reset-assert-us = <10000>;
+			reset-deassert-us = <50000>;
+		};
 	};
 };
 
