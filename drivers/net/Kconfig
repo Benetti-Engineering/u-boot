@@ -309,6 +309,16 @@ config DWC_ETH_QOS_SUNXI
 	  The Synopsys Designware Ethernet QOS IP block with specific
 	  configuration used in Allwinner SoCs.
 
+config DWC_ETH_QOS_SYNA
+	bool "Synopsys DWC Ethernet QOS device support for Synaptics SL2610"
+	depends on DWC_ETH_QOS && ARCH_SYNAPTICS
+	select REGMAP
+	select SYSCON
+	select DM_ETH_PHY
+	help
+	  The Synopsys Designware Ethernet QOS IP block with specific
+	  configuration used in Synaptics SL2610 SoC family.
+
 config DWC_ETH_QOS_TEGRA186
 	bool "Synopsys DWC Ethernet QOS device support for TEGRA186"
 	depends on DWC_ETH_QOS

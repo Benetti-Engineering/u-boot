@@ -1690,6 +1690,12 @@ static const struct udevice_id eqos_ids[] = {
 		.data = (ulong)&eqos_spacemit_config
 	},
 #endif
+#if IS_ENABLED(CONFIG_DWC_ETH_QOS_SYNA)
+	{
+		.compatible = "syna,sl2610-dwmac",
+		.data = (ulong)&eqos_syna_config
+	},
+#endif
 	{ }
 };
 
