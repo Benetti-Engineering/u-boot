@@ -93,6 +93,14 @@ int arch_cpu_init(void)
 {
 	u32 val;
 
+	/*
+	 * Disable USB3OTG U3 port, later enabled in COMBPHY driver.
+	 * The setting written in SPL does not survive until U-Boot proper,
+	 * so write it in both stages, otherwise the DWC3 controller waits
+	 * for the missing USB3 PHY and USB gadget mode does not work.
+	 */
+	writel(0xffff0181, GRF_PERI_BASE + USB3OTG_CON1);
+
 	if (!IS_ENABLED(CONFIG_SPL_BUILD))
 		return 0;
 
@@ -114,9 +122,6 @@ int arch_cpu_init(void)
 	/* Set the usb to access ddr memory */
 	val = readl(FIREWALL_DDR_BASE + FW_DDR_MST6_REG);
 	writel(val & 0x00ffffff, FIREWALL_DDR_BASE + FW_DDR_MST6_REG);
-
-	/* Disable USB3OTG U3 port, later enabled in COMBPHY driver */
-	writel(0xffff0181, GRF_PERI_BASE + USB3OTG_CON1);
 
 	return 0;
 }
