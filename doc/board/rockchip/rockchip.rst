@@ -123,6 +123,7 @@ List of mainline supported Rockchip boards:
 
 * rk3562
      - Generic RK3562 (generic-rk3562)
+     - Rockchip Evb-RK3562 (evb-rk3562)
 
 * rk3566
      - Anbernic RGxx3 (anbernic-rgxx3-rk3566)
