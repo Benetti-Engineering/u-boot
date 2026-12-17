@@ -1,3 +1,9 @@
+EVB-RK3562
+M:	Giulio Benetti <giulio.benetti@benettiengineering.com>
+S:	Maintained
+F:	arch/arm/dts/rk3562-evb2-v10*
+F:	configs/evb-rk3562_defconfig
+
 GENERIC-RK3562
 M:	Jonas Karlman <jonas@kwiboo.se>
 S:	Maintained
