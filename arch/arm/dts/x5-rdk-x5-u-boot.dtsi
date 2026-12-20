@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/*
+ * U-Boot has no reset and pinctrl drivers for the X5, and only a minimal clock
+ * driver: the pads, and most of the clocks, are used as the previous boot stage
+ * set them.
+ */
+
+&sd {
+	/delete-property/ assigned-clocks;
+	/delete-property/ assigned-clock-rates;
+};
+
+&uart0 {
+	clock-frequency = <202752000>;
+	bootph-all;
+};
