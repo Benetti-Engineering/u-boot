@@ -1268,6 +1268,14 @@ static int dwc2_setup_phy(struct udevice *dev)
 		return ret;
 	}
 
+	ret = generic_phy_set_mode(&priv->phy, PHY_MODE_USB_HOST, 0);
+	if (ret) {
+		dev_dbg(dev, "Failed to set USB PHY mode: %d.\n", ret);
+		generic_phy_power_off(&priv->phy);
+		generic_phy_exit(&priv->phy);
+		return ret;
+	}
+
 	return 0;
 }
 
