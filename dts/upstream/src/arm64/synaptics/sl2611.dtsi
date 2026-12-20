@@ -351,6 +351,50 @@
 			clocks = <&osc>;
 		};
 
+		usb0: usb@f7b00000 {
+			compatible = "syna,sl2610-usb", "snps,dwc2";
+			reg = <0xf7b00000 0x10000>;
+			interrupts = <GIC_SPI 3 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&clk CLK_USB0CORE>;
+			clock-names = "otg";
+			resets = <&rst RST_SOC_USB0CORE>, <&rst RST_SOC_USB0MAHB>;
+			reset-names = "dwc2", "dwc2-ecc";
+			phys = <&usb_phy0>;
+			phy-names = "usb2-phy";
+			status = "disabled";
+		};
+
+		usb_phy0: phy@f7b11000 {
+			compatible = "syna,sl2610-usb2-phy";
+			reg = <0xf7b11000 0x100>;
+			clocks = <&clk CLK_USB0PHYREF>;
+			resets = <&rst RST_SOC_USB0PHY>;
+			#phy-cells = <0>;
+			status = "disabled";
+		};
+
+		usb1: usb@f7b20000 {
+			compatible = "syna,sl2610-usb", "snps,dwc2";
+			reg = <0xf7b20000 0x10000>;
+			interrupts = <GIC_SPI 6 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&clk CLK_USB1CORE>;
+			clock-names = "otg";
+			resets = <&rst RST_SOC_USB1CORE>, <&rst RST_SOC_USB1MAHB>;
+			reset-names = "dwc2", "dwc2-ecc";
+			phys = <&usb_phy1>;
+			phy-names = "usb2-phy";
+			status = "disabled";
+		};
+
+		usb_phy1: phy@f7b31000 {
+			compatible = "syna,sl2610-usb2-phy";
+			reg = <0xf7b31000 0x100>;
+			clocks = <&clk CLK_USB1PHYREF>;
+			resets = <&rst RST_SOC_USB1PHY>;
+			#phy-cells = <0>;
+			status = "disabled";
+		};
+
 		clk: pinctrl: rst: chip: syscon@f7e10000 {
 			compatible = "syna,sl2610-soc-syscon", "syscon";
 			reg = <0xf7e10000 0x10000>;
