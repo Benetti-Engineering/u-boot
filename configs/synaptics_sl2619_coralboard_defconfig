@@ -1,0 +1,4 @@
+#include <configs/synaptics_sl2619_defconfig>
+
+CONFIG_DEFAULT_DEVICE_TREE="synaptics/sl2619-coralboard"
+CONFIG_DEFAULT_FDT_FILE="sl2619-coralboard.dtb"

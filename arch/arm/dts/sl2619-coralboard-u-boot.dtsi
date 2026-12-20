@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: GPL-2.0+
+
+/ {
+	reserved_memory: reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		tz: tz@100000 {
+			reg = <0x0 0x00100000 0x0 0x00500000>;
+			no-map;
+		};
+	};
+
+	regulators {
+		compatible = "simple-bus";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		sdio2_vmmc: sdio2-vmmc {
+			compatible = "regulator-fixed";
+			pinctrl-0 = <&sdio2_vmmc_pmux>;
+			pinctrl-names = "default";
+			regulator-min-microvolt = <3300000>;
+			regulator-max-microvolt = <3300000>;
+			regulator-name = "vmmc_sdio";
+			enable-active-high;
+			gpio = <&portb 21 GPIO_ACTIVE_HIGH>;
+		};
+
+		sdio2_vqmmc: sdio2-vqmmc {
+			compatible = "regulator-gpio";
+			pinctrl-0 = <&sdio2_vqmmc_pmux>;
+			pinctrl-names = "default";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <3300000>;
+			regulator-name = "vqmmc_sdio";
+			regulator-type = "voltage";
+			states = <1800000 0x0 3300000 0x1>;
+			gpios = <&portb 23 GPIO_ACTIVE_HIGH>;
+		};
+	};
+
+	soc {
+		mux0: mux-controller@f7e10040 {
+			compatible = "reg-mux";
+			reg = <0xf7e10040 0x4>;
+			#mux-control-cells = <1>;
+			mux-reg-masks = <0x0 0x30>;
+		};
+	};
+};
+
+&pinctrl {
+	soc_sdio2_pmux: soc-sdio2-pmux {
+		groups = "GPIO16", "GPIO17", "GPIO18", "GPIO19", "GPIO20",
+			 "GPIO21", "GPIO22";
+		function = "sdio2";
+	};
+
+	sdio2_vmmc_pmux: sdio2-vmmc-pmux {
+		groups = "GPIO53";
+		function = "gpio";
+	};
+
+	sdio2_vqmmc_pmux: sdio2-vqmmc-pmux {
+		groups = "GPIO55";
+		function = "gpio";
+	};
+};
+
+&sm_uart0 {
+	bootph-all;
+};
+
+&sm_clk {
+	bootph-all;
+};
+
+/* microSD */
+&sdhci2 {
+	status = "okay";
+	pinctrl-0 = <&soc_sdio2_pmux>;
+	pinctrl-names = "default";
+	sd-uhs-sdr50;
+	fixed-voltage;
+	vmmc-supply = <&sdio2_vmmc>;
+	vqmmc-supply = <&sdio2_vqmmc>;
+	snps,no-phy;
+	snps,chip-ctrl = <&chip 0x40>;
+};

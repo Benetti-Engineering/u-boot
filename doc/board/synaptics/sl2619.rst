@@ -41,6 +41,9 @@ U-Boot
 
 This will generate ``u-boot.bin``.
 
+For the Synaptics SL2619 Coralboard use ``synaptics_sl2619_coralboard_defconfig``
+instead.
+
 Generate ``bl.subimg``
 ^^^^^^^^^^^^^^^^^^^^^^
 
