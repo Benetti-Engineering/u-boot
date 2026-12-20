@@ -1,0 +1,23 @@
+if ARCH_D_ROBOTICS
+
+config SYS_SOC
+	default "d-robotics"
+
+config LNX_KRNL_IMG_TEXT_OFFSET_BASE
+	default TEXT_BASE
+
+choice
+	prompt "D-Robotics SoC board"
+	default TARGET_RDK_X5
+
+config TARGET_RDK_X5
+	bool "D-Robotics RDK X5"
+	help
+	  Support for the RDK X5 board, with the X5 (Sunrise 5) SoC, 4 or 8 GB
+	  of LPDDR4, a microSD slot and SPI NAND.
+
+endchoice
+
+source "board/d-robotics/rdk-x5/Kconfig"
+
+endif

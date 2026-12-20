@@ -2208,6 +2208,26 @@ config ARCH_AXIADO
 	  Support for Axiado AX-series SoCs such as the AX3005.
 	  These ARM64 SoCs are used in BMC and security applications.
 
+config ARCH_D_ROBOTICS
+	bool "Support D-Robotics SoCs"
+	select ARM64
+	select CLK
+	select DM
+	select DM_GPIO
+	select DM_MMC
+	select DM_SERIAL
+	select LINUX_KERNEL_IMAGE_HEADER
+	select OF_CONTROL
+	select POSITION_INDEPENDENT
+	select SYS_NS16550
+	imply CMD_DM
+	imply SYSRESET
+	imply SYSRESET_PSCI if SYSRESET
+	help
+	  Support for the SoCs of D-Robotics, like the X5 (Sunrise 5), an ARM64
+	  SoC with eight Cortex-A55 cores. U-Boot runs as BL33, after the vendor
+	  firmware.
+
 config TARGET_DURIAN
 	bool "Support Phytium Durian Platform"
 	select ARM64
@@ -2356,6 +2376,8 @@ source "arch/arm/mach-bcm283x/Kconfig"
 source "arch/arm/mach-bcmbca/Kconfig"
 
 source "arch/arm/mach-bcmstb/Kconfig"
+
+source "arch/arm/mach-d-robotics/Kconfig"
 
 source "arch/arm/mach-davinci/Kconfig"
 

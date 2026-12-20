@@ -27,6 +27,7 @@ Board-specific doc
    congatec/index
    coolpi/index
    coreboot/index
+   d-robotics/index
    emcraft/index
    emulation/index
    gateworks/index

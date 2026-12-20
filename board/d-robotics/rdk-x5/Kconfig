@@ -1,0 +1,12 @@
+if TARGET_RDK_X5
+
+config SYS_BOARD
+	default "rdk-x5"
+
+config SYS_VENDOR
+	default "d-robotics"
+
+config SYS_CONFIG_NAME
+	default "rdk-x5"
+
+endif
