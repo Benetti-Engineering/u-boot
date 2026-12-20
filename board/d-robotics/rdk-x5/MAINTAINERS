@@ -1,0 +1,13 @@
+RDK X5
+M:	Giulio Benetti <giulio.benetti@benettiengineering.com>
+S:	Maintained
+F:	arch/arm/dts/x5.dtsi
+F:	arch/arm/dts/x5-pinctrl.h
+F:	arch/arm/dts/x5-rdk-x5*
+F:	arch/arm/mach-d-robotics/
+F:	board/d-robotics/rdk-x5/
+F:	configs/rdk-x5_defconfig
+F:	doc/board/d-robotics/
+F:	drivers/clk/clk_x5.c
+F:	include/configs/rdk-x5.h
+F:	include/dt-bindings/*/d-robotics,x5-*.h
