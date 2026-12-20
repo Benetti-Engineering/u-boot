@@ -278,6 +278,14 @@ config PHY_EXYNOS_USBDRD
 	help
 	  Enable USB DRD PHY support for Exynos SoC series.
 
+config PHY_SL2610_USB2
+	bool "Synaptics SL2610 USB2 PHY support"
+	depends on PHY
+	depends on ARCH_SYNAPTICS
+	help
+	  Support the USB2 PHYs of the Synaptics SL2610 SoC family, one
+	  for each of its two DesignWare HS OTG controllers.
+
 config PHY_NPCM_USB
 	bool "Nuvoton NPCM USB PHY support"
 	depends on PHY
