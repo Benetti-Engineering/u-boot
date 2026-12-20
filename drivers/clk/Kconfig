@@ -253,6 +253,15 @@ config CLK_VEXPRESS_OSC
 	  This clock driver adds support for clock generators present on
 	  Arm Versatile Express platforms.
 
+config CLK_X5
+	bool "Enable clock driver for the D-Robotics X5"
+	depends on CLK && ARCH_D_ROBOTICS
+	default y
+	help
+	  This driver provides the card clocks of the SD/MMC controllers of the
+	  D-Robotics X5 SoC. All the other clocks are left as the previous boot
+	  stage set them.
+
 config CLK_XLNX_CLKWZRD
 	bool "Xilinx Clocking Wizard"
 	depends on CLK
