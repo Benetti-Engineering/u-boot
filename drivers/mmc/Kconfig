@@ -746,7 +746,8 @@ config MMC_SDHCI_SNPS
 	bool "Synopsys DesignWare SDHCI controller"
 	depends on MMC_SDHCI
 	help
-	  Support for DesignWare SDHCI host controller on Alibaba TH1520 SoC.
+	  Support for DesignWare SDHCI host controller on Alibaba TH1520 and
+	  D-Robotics X5 SoCs.
 	  This is a highly configurable and programmable, high performance
 	  Mobile Storage Host Controller (MSHC) with AXI as the bus interface
 	  for data transfer.

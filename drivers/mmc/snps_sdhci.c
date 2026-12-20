@@ -120,8 +120,14 @@
 struct snps_sdhci_plat {
 	struct mmc_config cfg;
 	struct mmc mmc;
+	struct clk card_clk;
 	u16 delay_line;
 	u16 flags;
+};
+
+struct snps_sdhci_data {
+	const struct sdhci_ops *ops;
+	const char *card_clk;
 };
 
 /*
@@ -362,28 +368,65 @@ static const struct sdhci_ops snps_sdhci_ops = {
 #endif
 };
 
+/*
+ * The card clock is divided from the block clock, which must be stopped while
+ * the divider changes. sdhci_set_clock() then starts the internal clock with
+ * the divider set here.
+ */
+static void x5_sdhci_set_clock(struct sdhci_host *host, u32 div)
+{
+	struct snps_sdhci_plat *plat = dev_get_plat(host->mmc->dev);
+	u16 clk;
+
+	clk = (div & SDHCI_DIV_MASK) << SDHCI_DIVIDER_SHIFT;
+	clk |= ((div & SDHCI_DIV_HI_MASK) >> SDHCI_DIV_MASK_LEN)
+		<< SDHCI_DIVIDER_HI_SHIFT;
+
+	clk_disable(&plat->card_clk);
+	sdhci_writew(host, clk, SDHCI_CLOCK_CONTROL);
+	clk_enable(&plat->card_clk);
+}
+
+/* Without the PHY setup: the PHY is only used by the eMMC controller */
+static const struct sdhci_ops x5_sdhci_ops = {
+	.set_clock = x5_sdhci_set_clock,
+#if CONFIG_IS_ENABLED(MMC_SDHCI_ADMA_HELPERS)
+	.adma_write_desc = snps_sdhci_adma_write_desc,
+#endif
+};
+
+static const struct snps_sdhci_data th1520_sdhci_data = {
+	.ops = &snps_sdhci_ops,
+	.card_clk = "core",
+};
+
+static const struct snps_sdhci_data x5_sdhci_data = {
+	.ops = &x5_sdhci_ops,
+	.card_clk = "block",
+};
+
 static int snps_sdhci_probe(struct udevice *dev)
 {
+	const struct snps_sdhci_data *data = (const void *)dev_get_driver_data(dev);
 	struct mmc_uclass_priv *upriv = dev_get_uclass_priv(dev);
 	struct snps_sdhci_plat *plat = dev_get_plat(dev);
 	struct mmc_config *cfg = &plat->cfg;
 	struct sdhci_host *host = dev_get_priv(dev);
-	struct clk clk;
 	int ret;
 
 	plat->delay_line = PHY_SDCLKDL_DC_DEFAULT;
 
-	ret = clk_get_by_name(dev, "core", &clk);
+	ret = clk_get_by_name(dev, data->card_clk, &plat->card_clk);
 	if (ret)
 		return ret;
 
-	ret = clk_prepare_enable(&clk);
+	ret = clk_prepare_enable(&plat->card_clk);
 	if (ret)
 		return ret;
 
-	host->max_clk = clk_get_rate(&clk);
+	host->max_clk = clk_get_rate(&plat->card_clk);
 
-	host->ops = &snps_sdhci_ops;
+	host->ops = data->ops;
 
 	host->mmc = &plat->mmc;
 	host->mmc->priv = host;
@@ -429,7 +472,9 @@ static int snps_sdhci_bind(struct udevice *dev)
 }
 
 static const struct udevice_id snps_sdhci_ids[] = {
-	{ .compatible = "thead,th1520-dwcmshc" }
+	{ .compatible = "d-robotics,x5-dwcmshc", .data = (ulong)&x5_sdhci_data },
+	{ .compatible = "thead,th1520-dwcmshc", .data = (ulong)&th1520_sdhci_data },
+	{ /* sentinel */ }
 };
 
 U_BOOT_DRIVER(snps_sdhci_drv) = {
