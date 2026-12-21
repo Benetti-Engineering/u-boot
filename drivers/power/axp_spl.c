@@ -103,6 +103,36 @@ static const struct axp_reg_desc_spl axp_spl_dcdc_regulators[] = {
 #define AXP_SHUTDOWN_REG	0x32
 #define AXP_SHUTDOWN_MASK	BIT(7)
 
+#elif defined(CONFIG_AXP858_POWER)				/* AXP858 */
+
+static const struct axp_reg_desc_spl axp_spl_dcdc_regulators[] = {
+	{ 0x10, BIT(0), 0x13, 0x1f, 1500, 3400, 100, NA },
+	{ 0x10, BIT(1), 0x14, 0x7f,  500, 1540,  10, 70 },
+	{ 0x10, BIT(2), 0x15, 0x7f,  500, 1540,  10, 70 },
+	{ 0x10, BIT(3), 0x16, 0x7f,  500, 1540,  10, 70 },
+	{ 0x10, BIT(4), 0x17, 0x7f,  800, 1840,  10, 32 },
+};
+
+static const struct axp_reg_desc_spl axp_spl_bldo_regulators[] = {
+	{ 0x11, BIT(5), 0x24, 0x1f,  700, 3300, 100, NA },
+	{ 0x11, BIT(6), 0x25, 0x1f,  700, 3300, 100, NA },
+	{ 0x11, BIT(7), 0x26, 0x1f,  700, 3300, 100, NA },
+	{ 0x12, BIT(0), 0x27, 0x1f,  700, 3300, 100, NA },
+	{ 0x12, BIT(1), 0x28, 0x1f,  700, 3300, 100, NA },
+};
+
+static const struct axp_reg_desc_spl axp_spl_cldo_regulators[] = {
+	{ 0x12, BIT(2), 0x29, 0x1f,  700, 3300, 100, NA },
+	{ 0x12, BIT(3), 0x2a, 0x1f,  700, 3300, 100, NA },
+	{ 0x12, BIT(4), 0x2b, 0x1f,  700, 3300, 100, NA },
+};
+
+#define AXP_CHIP_VERSION	0x3
+#define AXP_CHIP_VERSION_MASK	0xcf
+#define AXP_CHIP_ID		0x44
+#define AXP_SHUTDOWN_REG	0x32
+#define AXP_SHUTDOWN_MASK	BIT(7)
+
 #else
 
 	#error "Please define the regulator registers in axp_spl_regulators[]."
@@ -127,15 +157,9 @@ static u8 axp_mvolt_to_cfg(int mvolt, const struct axp_reg_desc_spl *reg)
 	return reg->split + mvolt / (reg->step_mV * 2);
 }
 
-static int axp_set_dcdc(int dcdc_num, unsigned int mvolt)
+static int axp_set_reg(const struct axp_reg_desc_spl *reg, unsigned int mvolt)
 {
-	const struct axp_reg_desc_spl *reg;
 	int ret;
-
-	if (dcdc_num < 1 || dcdc_num > ARRAY_SIZE(axp_spl_dcdc_regulators))
-		return -EINVAL;
-
-	reg = &axp_spl_dcdc_regulators[dcdc_num - 1];
 
 	if (mvolt == 0)
 		return pmic_bus_clrbits(reg->enable_reg, reg->enable_mask);
@@ -146,6 +170,32 @@ static int axp_set_dcdc(int dcdc_num, unsigned int mvolt)
 
 	return pmic_bus_setbits(reg->enable_reg, reg->enable_mask);
 }
+
+static int axp_set_dcdc(int dcdc_num, unsigned int mvolt)
+{
+	if (dcdc_num < 1 || dcdc_num > ARRAY_SIZE(axp_spl_dcdc_regulators))
+		return -EINVAL;
+
+	return axp_set_reg(&axp_spl_dcdc_regulators[dcdc_num - 1], mvolt);
+}
+
+#ifdef CONFIG_AXP858_POWER
+int axp_set_bldo(int bldo_num, unsigned int mvolt)
+{
+	if (bldo_num < 1 || bldo_num > ARRAY_SIZE(axp_spl_bldo_regulators))
+		return -EINVAL;
+
+	return axp_set_reg(&axp_spl_bldo_regulators[bldo_num - 1], mvolt);
+}
+
+int axp_set_cldo(int cldo_num, unsigned int mvolt)
+{
+	if (cldo_num < 1 || cldo_num > ARRAY_SIZE(axp_spl_cldo_regulators))
+		return -EINVAL;
+
+	return axp_set_reg(&axp_spl_cldo_regulators[cldo_num - 1], mvolt);
+}
+#endif
 
 int axp_set_dcdc1(unsigned int mvolt)
 {

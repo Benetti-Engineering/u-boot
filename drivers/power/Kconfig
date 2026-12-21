@@ -111,6 +111,15 @@ config AXP313_POWER
 	  Select this to enable support for the AXP313 PMIC found on some
 	  H616 boards.
 
+config AXP858_POWER
+	bool "axp858 pmic support"
+	depends on MACH_SUN50I_H616
+	select AXP_PMIC_BUS
+	select CMD_POWEROFF
+	help
+	  Select this to enable support for the AXP858 PMIC, also sold as
+	  AXP853T, found on some H616 and T507 boards.
+
 config AXP717_POWER
 	bool "axp717 pmic support"
 	select AXP_PMIC_BUS
@@ -163,6 +172,7 @@ config AXP_I2C_ADDRESS
 	depends on ARCH_SUNXI && !SUNXI_NO_PMIC
 	default 0x36 if AXP305_POWER
 	default 0x36 if AXP313_POWER
+	default 0x36 if AXP858_POWER
 	default 0x36 if AXP318W_POWER
 	default 0x30 if AXP152_POWER
 	default 0x34
@@ -233,12 +243,13 @@ config AXP_DCDC3_VOLT
 
 config AXP_DCDC4_VOLT
 	int "axp pmic dcdc4 voltage"
-	depends on AXP152_POWER || AXP221_POWER || AXP809_POWER || AXP305_POWER
+	depends on AXP152_POWER || AXP221_POWER || AXP809_POWER || AXP305_POWER || AXP858_POWER
 	default 1250 if AXP152_POWER
 	default 1200 if MACH_SUN6I
 	default 0 if MACH_SUN8I
 	default 900 if MACH_SUN9I
 	default 1500 if AXP305_POWER
+	default 900 if AXP858_POWER
 	help
 	  Set the voltage (mV) to program the axp pmic dcdc4 at, set to 0 to
 	  disable dcdc4.
@@ -248,6 +259,8 @@ config AXP_DCDC4_VOLT
 	  On A80 boards dcdc4 powers VDD-SYS, HDMI, USB OTG and should be 0.9V.
 	  On A83T boards dcdc4 is used for VDD-GPU.
 	  On H616 boards dcdcd is used for VCC-DRAM.
+	  On boards with an axp858 (axp853t) dcdc4 is usually VDD-GPU, which is
+	  off at power-up, and should be 0.9V.
 
 config AXP_DCDC5_VOLT
 	int "axp pmic dcdc5 voltage"
@@ -448,6 +461,46 @@ config AXP_FLDO3_VOLT
 	help
 	  Set the voltage (mV) to program the axp pmic fldo3 at, set to 0 to
 	  disable fldo3.
+
+config AXP_BLDO1_VOLT
+	int "axp pmic bldo1 voltage"
+	depends on AXP858_POWER
+	default 0
+	help
+	  Set the voltage (mV) to program the axp pmic bldo1 at, set to 0 to
+	  disable bldo1.
+	  On T507 boards following the Allwinner reference design, bldo1 is
+	  VCC-HDMI and should be 1.8V.
+
+config AXP_BLDO4_VOLT
+	int "axp pmic bldo4 voltage"
+	depends on AXP858_POWER
+	default 0
+	help
+	  Set the voltage (mV) to program the axp pmic bldo4 at, set to 0 to
+	  disable bldo4.
+	  On T507 boards following the Allwinner reference design, bldo4 is
+	  VCC-PE, the supply of the PE GPIO bank, and is usually 1.8V.
+
+config AXP_CLDO2_VOLT
+	int "axp pmic cldo2 voltage"
+	depends on AXP858_POWER
+	default 0
+	help
+	  Set the voltage (mV) to program the axp pmic cldo2 at, set to 0 to
+	  disable cldo2.
+	  On T507 boards following the Allwinner reference design, cldo2 is
+	  VCC-PG, the supply of the PG GPIO bank (SDIO Wi-Fi, UART1).
+
+config AXP_CLDO3_VOLT
+	int "axp pmic cldo3 voltage"
+	depends on AXP858_POWER
+	default 0
+	help
+	  Set the voltage (mV) to program the axp pmic cldo3 at, set to 0 to
+	  disable cldo3.
+	  On T507 boards following the Allwinner reference design, cldo3 is
+	  VCC-PI, the supply of the PI GPIO bank (RGMII Ethernet).
 
 config AXP_SW_ON
 	bool "axp pmic sw on"

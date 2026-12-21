@@ -586,7 +586,7 @@ void sunxi_board_init(void)
 	defined CONFIG_AXP221_POWER || defined CONFIG_AXP305_POWER || \
 	defined CONFIG_AXP809_POWER || defined CONFIG_AXP818_POWER || \
 	defined CONFIG_AXP313_POWER || defined CONFIG_AXP717_POWER || \
-	defined CONFIG_AXP803_POWER
+	defined CONFIG_AXP803_POWER || defined CONFIG_AXP858_POWER
 	power_failed = axp_init();
 
 	if (IS_ENABLED(CONFIG_AXP_DISABLE_BOOT_ON_POWERON) && !power_failed) {
@@ -646,6 +646,13 @@ void sunxi_board_init(void)
 	power_failed |= axp_set_fldo(1, CONFIG_AXP_FLDO1_VOLT);
 	power_failed |= axp_set_fldo(2, CONFIG_AXP_FLDO2_VOLT);
 	power_failed |= axp_set_fldo(3, CONFIG_AXP_FLDO3_VOLT);
+#endif
+
+#ifdef CONFIG_AXP858_POWER
+	power_failed |= axp_set_bldo(1, CONFIG_AXP_BLDO1_VOLT);
+	power_failed |= axp_set_bldo(4, CONFIG_AXP_BLDO4_VOLT);
+	power_failed |= axp_set_cldo(2, CONFIG_AXP_CLDO2_VOLT);
+	power_failed |= axp_set_cldo(3, CONFIG_AXP_CLDO3_VOLT);
 #endif
 
 #if defined CONFIG_AXP809_POWER || defined CONFIG_AXP818_POWER
