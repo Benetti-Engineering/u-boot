@@ -57,7 +57,10 @@
 #define X5_NOC_IDLE_STATUS		0x8
 #define X5_NOC_TIMEOUT_MS		3
 
+#define X5_NOC_PORT_EMMC		12
 #define X5_NOC_PORT_ENET		13
+#define X5_NOC_PORT_SD			14
+#define X5_NOC_PORT_SDIO		15
 #define X5_NOC_PORT_USB2		17
 #define X5_NOC_PORT_USB3		18
 
@@ -84,8 +87,8 @@ struct x5_clk_desc {
 
 #define X5_GEN(_id, _n, ...)	\
 	[_id] = { .offset = X5_HPS_GEN(_n), __VA_ARGS__ }
-#define X5_GATE(_id, _bit, _parent)	\
-	[_id] = { .offset = X5_HSIO_GATE, .bit = (_bit) + 1, .parent = (_parent) }
+#define X5_GATE(_id, _bit, _parent, ...)	\
+	[_id] = { .offset = X5_HSIO_GATE, .bit = (_bit) + 1, .parent = (_parent), __VA_ARGS__ }
 
 static const struct x5_clk_desc x5_clks[] = {
 	X5_GEN(X5_TOP_APB_CLK, 0x05),
@@ -93,12 +96,31 @@ static const struct x5_clk_desc x5_clks[] = {
 	X5_GEN(X5_HSIO_ENET_RGMII_CLK, 0x36),
 	X5_GEN(X5_HSIO_ENET_PTP_REF_CLK, 0x37),
 	X5_GEN(X5_HSIO_ENET_REF_CLK, 0x38),
+	X5_GEN(X5_HSIO_EMMC_AXI_CLK, 0x39),
 	X5_GEN(X5_HSIO_EMMC_CCLK, 0x3a),
+	X5_GEN(X5_HSIO_SD_AXI_CLK, 0x3b),
 	X5_GEN(X5_HSIO_SD_CCLK, 0x3c),
+	X5_GEN(X5_HSIO_SDIO_AXI_CLK, 0x3d),
 	X5_GEN(X5_HSIO_SDIO_CCLK, 0x3e),
+	X5_GEN(X5_HSIO_24M_CLK, 0x3f),
 	X5_GEN(X5_HSIO_USB2_AXI_CLK, 0x40, .noc_port = X5_NOC_PORT_USB2 + 1),
 	X5_GEN(X5_HSIO_USB3_AXI_CLK, 0x41, .noc_port = X5_NOC_PORT_USB3 + 1),
 	X5_GATE(X5_HSIO_ENET_PCLK, 4, X5_TOP_APB_CLK),
+	X5_GATE(X5_HSIO_EMMC_ACLK, 8, X5_HSIO_EMMC_AXI_CLK,
+		.noc_port = X5_NOC_PORT_EMMC + 1),
+	X5_GATE(X5_HSIO_EMMC_HCLK, 9, X5_TOP_APB_CLK),
+	X5_GATE(X5_HSIO_EMMC_BCLK, 10, X5_HSIO_EMMC_AXI_CLK),
+	X5_GATE(X5_HSIO_EMMC_TCLK, 12, X5_HSIO_24M_CLK),
+	X5_GATE(X5_HSIO_SD_ACLK, 13, X5_HSIO_SD_AXI_CLK,
+		.noc_port = X5_NOC_PORT_SD + 1),
+	X5_GATE(X5_HSIO_SD_HCLK, 14, X5_TOP_APB_CLK),
+	X5_GATE(X5_HSIO_SD_BCLK, 15, X5_HSIO_SD_AXI_CLK),
+	X5_GATE(X5_HSIO_SD_TCLK, 17, X5_HSIO_24M_CLK),
+	X5_GATE(X5_HSIO_SDIO_ACLK, 18, X5_HSIO_SDIO_AXI_CLK,
+		.noc_port = X5_NOC_PORT_SDIO + 1),
+	X5_GATE(X5_HSIO_SDIO_HCLK, 19, X5_TOP_APB_CLK),
+	X5_GATE(X5_HSIO_SDIO_BCLK, 20, X5_HSIO_SDIO_AXI_CLK),
+	X5_GATE(X5_HSIO_SDIO_TCLK, 22, X5_HSIO_24M_CLK),
 	X5_GATE(X5_HSIO_USB2_PCLK, 24, X5_TOP_APB_CLK),
 	X5_GATE(X5_HSIO_USB3_PCLK, 26, X5_TOP_APB_CLK),
 	X5_GATE(X5_HSIO_USB2_REF_CLK, 27, X5_OSC),
@@ -279,6 +301,15 @@ static int x5_clk_enable(struct clk *clk)
 
 	if (!desc)
 		return -ENOENT;
+
+	/* SD hosts share generators across gates. Leave the parents running. */
+	if (desc->bit && desc->parent != X5_OSC && desc->parent != X5_TOP_APB_CLK) {
+		const struct x5_clk_desc *parent = x5_clk_desc(desc->parent);
+
+		if (!parent)
+			return -ENOENT;
+		setbits_le32(priv->base + parent->offset, X5_GEN_EN);
+	}
 
 	setbits_le32(priv->base + desc->offset, x5_clk_enable_bit(desc));
 
