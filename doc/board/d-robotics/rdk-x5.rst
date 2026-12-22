@@ -13,8 +13,12 @@ The RDK X5 is a board with the D-Robotics X5 (Sunrise 5) SoC:
 U-Boot supports the console on UART0, the GPIOs, I2C0, the microSD card,
 the Gigabit Ethernet port, the USB 3.0 host ports behind the on-board hub,
 and the USB 2.0 Type-C port as a device (``ums``). The I2C0 pads are set up
-for 3.3 V operation at 100 kHz. Use ``i2c bus`` to list the bus. Other pads
-and the reset lines retain their firmware settings.
+for 3.3 V operation at 100 kHz. Use ``i2c bus`` to list the buses.
+
+The video console mirrors serial output over HDMI at 1280x720, 60 Hz.
+The BT.1120 controller reads packed YUV from memory and supplies the
+SiI9022 on I2C7. The mode is fixed, without EDID or audio. Input stays
+on serial. DMA stops at handoff and Linux sets up the display again.
 
 The MAC address is random, as the board has no storage for one that U-Boot
 reads.

@@ -20,9 +20,28 @@
 	};
 };
 
-/* The DSP clock controller for the audio codec bus is not supported. */
-&i2c7 {
-	status = "disabled";
+&bt1120 {
+	bootph-all;
+};
+
+&dsp_crm {
+	/delete-property/ assigned-clocks;
+	/delete-property/ assigned-clock-parents;
+};
+
+&aon_pinctrl {
+	compatible = "pinctrl-single";
+	#pinctrl-cells = <2>;
+	pinctrl-single,register-width = <32>;
+	pinctrl-single,bit-per-mux;
+	pinctrl-single,function-mask = <1>;
+};
+
+&i2c7_cfg {
+	/* Pull up SCL/SDA and route the transmitter reset and IRQ to GPIO. */
+	pinctrl-single,bits = <0x1c 0x6464 0x7e7e>,
+			      <0x34 0 0xf>,
+			      <0x38 0x140 0x3c0>;
 };
 
 &lsio_pinctrl {
