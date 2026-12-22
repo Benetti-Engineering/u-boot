@@ -2,7 +2,7 @@
 /*
  * Clock driver for the HPS clock module of the D-Robotics X5
  *
- * Only the clocks of the SD/MMC, Ethernet and USB controllers are supported.
+ * Only the clocks of the SD/MMC, Ethernet, I2C and USB controllers are supported.
  * The PLLs and the parents of the clock generators are left as the previous
  * boot stage set them.
  */
@@ -50,6 +50,7 @@
 
 /* Gates */
 #define X5_HSIO_GATE			0xa0
+#define X5_LSIO0_GATE			0xa8
 
 /* NoC port idle handshake */
 #define X5_NOC_IDLE_REQ			0x0
@@ -103,6 +104,9 @@ static const struct x5_clk_desc x5_clks[] = {
 	X5_GATE(X5_HSIO_USB2_REF_CLK, 27, X5_OSC),
 	X5_GATE(X5_HSIO_USB3_REF_CLK, 28, X5_OSC),
 	X5_GATE(X5_HSIO_USB3_SUSPEND_CLK, 29, X5_OSC),
+	[X5_LSIO_I2C0_PCLK] = {
+		.offset = X5_LSIO0_GATE, .bit = 22 + 1, .parent = X5_TOP_APB_CLK,
+	},
 };
 
 struct x5_clk_priv {
