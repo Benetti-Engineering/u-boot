@@ -97,3 +97,4 @@ obj-y += bridge/
 obj-y += mediatek/
 obj-y += sunxi/
 obj-y += tegra/
+obj-$(CONFIG_VIDEO_X5_BT1120) += x5_bt1120.o

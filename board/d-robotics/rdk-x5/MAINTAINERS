@@ -10,5 +10,6 @@ F:	configs/rdk-x5_defconfig
 F:	doc/board/d-robotics/
 F:	drivers/clk/clk_x5.c
 F:	drivers/net/dwc_eth_qos_x5.c
+F:	drivers/video/x5_bt1120.c
 F:	include/configs/rdk-x5.h
 F:	include/dt-bindings/*/d-robotics,x5-*.h

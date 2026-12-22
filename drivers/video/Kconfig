@@ -340,6 +340,15 @@ config PANEL_STARTEK_KD070FHFID078
 	  1200 x 1920 pixels. It provides a MIPI DSI interface to the host, a
 	  built-in LED backlight and touch controller.
 
+config VIDEO_X5_BT1120
+	bool "D-Robotics X5 BT.1120 HDMI console"
+	depends on ARCH_D_ROBOTICS && DM_I2C && DM_GPIO
+	select VIDEO_BPP32
+	select VIDEO_DAMAGE
+	help
+	  Drive an SiI9022 transmitter with embedded sync at 720p60.
+	  Copy console damage into a packed YUV buffer for the X5 DMA engine.
+
 config VIDEO_BOCHS
 	bool "Enable Bochs video emulation for QEMU"
 	help
