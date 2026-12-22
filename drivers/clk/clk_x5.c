@@ -251,8 +251,11 @@ static int x5_clk_noc_set_idle(struct x5_clk_priv *priv, u8 port, bool idle)
 {
 	u32 mask = BIT(port - 1);
 	u32 val;
+	int ret;
 
-	regmap_update_bits(priv->noc, X5_NOC_IDLE_REQ, mask, idle ? mask : 0);
+	ret = regmap_update_bits(priv->noc, X5_NOC_IDLE_REQ, mask, idle ? mask : 0);
+	if (ret)
+		return ret;
 
 	return regmap_read_poll_timeout(priv->noc, X5_NOC_IDLE_STATUS, val,
 					!!(val & mask) == idle, 1,
@@ -289,13 +292,20 @@ static int x5_clk_disable(struct clk *clk)
 {
 	struct x5_clk_priv *priv = dev_get_priv(clk->dev);
 	const struct x5_clk_desc *desc = x5_clk_desc(clk->id);
+	int ret;
 
 	if (!desc)
 		return -ENOENT;
 
-	if (desc->noc_port && x5_clk_noc_set_idle(priv, desc->noc_port, true))
-		dev_warn(clk->dev, "NoC port %u is still busy\n",
-			 desc->noc_port - 1);
+	if (desc->noc_port) {
+		ret = x5_clk_noc_set_idle(priv, desc->noc_port, true);
+		if (ret) {
+			x5_clk_noc_set_idle(priv, desc->noc_port, false);
+			dev_warn(clk->dev, "NoC port %u is still busy\n",
+				 desc->noc_port - 1);
+			return ret;
+		}
+	}
 
 	clrbits_le32(priv->base + desc->offset, x5_clk_enable_bit(desc));
 
