@@ -10,11 +10,11 @@ The RDK X5 is a board with the D-Robotics X5 (Sunrise 5) SoC:
 * microSD slot and 128 MB of SPI NAND
 * Gigabit Ethernet, USB 3.0, HDMI, CAN FD, Wi-Fi and Bluetooth
 
-U-Boot supports the console on UART0, the GPIOs, the microSD card, the Gigabit
-Ethernet port, the USB 3.0 host ports behind the on-board hub, and the USB 2.0
-Type-C port as a device (``ums``). It has no reset and pin control drivers for
-the SoC yet, so the pads, the resets and the clocks it does not drive are used
-as the previous stage set them.
+U-Boot supports the console on UART0, the GPIOs, I2C0, the microSD card,
+the Gigabit Ethernet port, the USB 3.0 host ports behind the on-board hub,
+and the USB 2.0 Type-C port as a device (``ums``). The I2C0 pads are set up
+for 3.3 V operation at 100 kHz. Use ``i2c bus`` to list the bus. Other pads
+and the reset lines retain their firmware settings.
 
 The MAC address is random, as the board has no storage for one that U-Boot
 reads.
@@ -44,8 +44,11 @@ vendor U-Boot can start it with ``booti``. Write this to ``boot.cmd``:
 
 .. code-block:: none
 
-    load ${devtype} ${devnum}:${distro_bootpart} ${kernel_addr_r} ${prefix}u-boot.bin
-    booti ${kernel_addr_r} - ${fdtcontroladdr}
+    if load ${devtype} ${devnum}:${distro_bootpart} ${kernel_addr_r} ${prefix}u-boot.bin; then
+        if load ${devtype} ${devnum}:${distro_bootpart} ${fdt_addr_r} ${prefix}x5-rdk-x5.dtb; then
+            booti ${kernel_addr_r} - ${fdt_addr_r}
+        fi
+    fi
 
 and make a script of it:
 
@@ -53,6 +56,9 @@ and make a script of it:
 
     tools/mkimage -A arm64 -T script -C none -d boot.cmd boot.scr
 
-Copy ``boot.scr`` and ``u-boot.bin`` to the bootable FAT partition of the card.
-U-Boot then looks for ``extlinux/extlinux.conf`` or an EFI application on the
-same card. It does not run ``boot.scr``, which would start U-Boot again.
+Copy ``boot.scr``, ``u-boot.bin`` and the Linux ``x5-rdk-x5.dtb`` to the
+bootable FAT partition. Place the Linux boot menu at
+``/rdk-x5/extlinux/extlinux.conf`` and use absolute paths for the kernel
+and device tree. The factory bootloader checks ``/`` and ``/boot/`` for an
+extlinux menu before running scripts. A menu in either location could
+bypass the second U-Boot.

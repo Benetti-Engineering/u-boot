@@ -1,9 +1,43 @@
 // SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 /*
  * U-Boot has no reset and pinctrl drivers for the X5, and only a minimal clock
- * driver: the pads, and most of the clocks, are used as the previous boot stage
- * set them.
+ * driver: most pads and clocks retain their firmware settings.
  */
+
+/ {
+	bootstd {
+		compatible = "u-boot,boot-std";
+		filename-prefixes = "/rdk-x5/", "/", "/boot/";
+
+		/* Leave boot.scr to the factory U-Boot to avoid recursion. */
+		extlinux {
+			compatible = "u-boot,extlinux";
+		};
+
+		efi {
+			compatible = "u-boot,distro-efi";
+		};
+	};
+};
+
+/* The DSP clock controller for the audio codec bus is not supported. */
+&i2c7 {
+	status = "disabled";
+};
+
+&lsio_pinctrl {
+	compatible = "pinctrl-single";
+	#pinctrl-cells = <2>;
+	pinctrl-single,register-width = <32>;
+	pinctrl-single,bit-per-mux;
+	pinctrl-single,function-mask = <1>;
+};
+
+&i2c0_cfg {
+	/* 3.3 V, pull-up and drive code 2 on both pads, then select ALT0. */
+	pinctrl-single,bits = <0x10 0x00004444 0x80007e7e>,
+			      <0x80 0x00000000 0x000f0000>;
+};
 
 &sd {
 	/delete-property/ assigned-clocks;
