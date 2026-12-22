@@ -121,6 +121,7 @@ struct snps_sdhci_plat {
 	struct mmc_config cfg;
 	struct mmc mmc;
 	struct clk card_clk;
+	struct clk bus_clks[4];
 	u16 delay_line;
 	u16 flags;
 };
@@ -128,6 +129,7 @@ struct snps_sdhci_plat {
 struct snps_sdhci_data {
 	const struct sdhci_ops *ops;
 	const char *card_clk;
+	const char *bus_clks[4];
 };
 
 /*
@@ -403,6 +405,7 @@ static const struct snps_sdhci_data th1520_sdhci_data = {
 static const struct snps_sdhci_data x5_sdhci_data = {
 	.ops = &x5_sdhci_ops,
 	.card_clk = "block",
+	.bus_clks = { "core", "bus", "timer", "axi" },
 };
 
 static int snps_sdhci_probe(struct udevice *dev)
@@ -412,7 +415,8 @@ static int snps_sdhci_probe(struct udevice *dev)
 	struct snps_sdhci_plat *plat = dev_get_plat(dev);
 	struct mmc_config *cfg = &plat->cfg;
 	struct sdhci_host *host = dev_get_priv(dev);
-	int ret;
+	ulong rate;
+	int i, ret;
 
 	plat->delay_line = PHY_SDCLKDL_DC_DEFAULT;
 
@@ -420,11 +424,27 @@ static int snps_sdhci_probe(struct udevice *dev)
 	if (ret)
 		return ret;
 
+	/* Bring up the bus interfaces before accessing the controller. */
+	for (i = 0; i < ARRAY_SIZE(data->bus_clks) && data->bus_clks[i]; i++) {
+		ret = clk_get_by_name(dev, data->bus_clks[i], &plat->bus_clks[i]);
+		if (ret)
+			goto disable_bus;
+
+		ret = clk_enable(&plat->bus_clks[i]);
+		if (ret)
+			goto disable_bus;
+	}
+
 	ret = clk_prepare_enable(&plat->card_clk);
 	if (ret)
-		return ret;
+		goto disable_bus;
 
-	host->max_clk = clk_get_rate(&plat->card_clk);
+	rate = clk_get_rate(&plat->card_clk);
+	if (IS_ERR_VALUE(rate) || !rate) {
+		ret = rate ? (int)rate : -EINVAL;
+		goto disable_card;
+	}
+	host->max_clk = rate;
 
 	host->ops = data->ops;
 
@@ -435,7 +455,7 @@ static int snps_sdhci_probe(struct udevice *dev)
 
 	ret = sdhci_setup_cfg(cfg, host, cfg->f_max, EMMC_MIN_FREQ);
 	if (ret)
-		return ret;
+		goto disable_card;
 
 	if ((dev_read_bool(dev, "mmc-ddr-1_8v")) ||
 	    (dev_read_bool(dev, "mmc-hs200-1_8v")) ||
@@ -444,7 +464,17 @@ static int snps_sdhci_probe(struct udevice *dev)
 	else
 		plat->flags &= ~FLAG_IO_FIXED_1V8;
 
-	return sdhci_probe(dev);
+	ret = sdhci_probe(dev);
+	if (!ret)
+		return 0;
+
+disable_card:
+	clk_disable_unprepare(&plat->card_clk);
+disable_bus:
+	while (i)
+		clk_disable(&plat->bus_clks[--i]);
+
+	return ret;
 }
 
 static int snps_sdhci_of_to_plat(struct udevice *dev)
