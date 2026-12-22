@@ -1662,6 +1662,12 @@ static const struct udevice_id eqos_ids[] = {
 		.data = (ulong)&eqos_jh7110_config
 	},
 #endif
+#if IS_ENABLED(CONFIG_DWC_ETH_QOS_D_ROBOTICS)
+	{
+		.compatible = "d-robotics,x5-dwmac",
+		.data = (ulong)&eqos_x5_config
+	},
+#endif
 #if IS_ENABLED(CONFIG_DWC_ETH_QOS_ADI)
 	{
 		.compatible = "adi,sc59x-dwmac-eqos",

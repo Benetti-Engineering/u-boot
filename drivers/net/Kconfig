@@ -283,6 +283,15 @@ config DWC_ETH_QOS_STARFIVE
 	  The Synopsys Designware Ethernet QOS IP block with specific
 	  configuration used in STARFIVE  JH7110 soc.
 
+config DWC_ETH_QOS_D_ROBOTICS
+	bool "Synopsys DWC Ethernet QOS device support for D-Robotics"
+	depends on DWC_ETH_QOS
+	select REGMAP
+	select SYSCON
+	help
+	  The Synopsys Designware Ethernet QOS IP block with the specific
+	  configuration used in the D-Robotics X5 SoC.
+
 config DWC_ETH_QOS_SPACEMIT
 	bool "Synopsys DWC Ethernet QOS device support for SpacemiT"
 	depends on DWC_ETH_QOS && TARGET_SPACEMIT_K3
