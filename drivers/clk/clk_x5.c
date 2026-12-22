@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Clock driver for the HPS clock module of the D-Robotics X5
+ * Clock driver for the HPS and DSP clock modules of the D-Robotics X5
  *
- * Only the clocks of the SD/MMC, Ethernet, I2C and USB controllers are supported.
- * The PLLs and the parents of the clock generators are left as the previous
- * boot stage set them.
+ * Preserve firmware PLL settings except for starting an unused display PLL.
  */
 
 #include <clk-uclass.h>
@@ -15,11 +13,16 @@
 #include <asm/io.h>
 #include <linux/bitfield.h>
 #include <linux/bitops.h>
+#include <linux/iopoll.h>
 #include <linux/kernel.h>
 #include <linux/math64.h>
 
 #include <dt-bindings/clock/d-robotics,x5-crm.h>
 
+#define X5_DISP_PLL			0x30
+#define X5_PLL_OUTPUTS			GENMASK(23, 22)
+#define X5_MIX_RESET			0x9c
+#define X5_BT1120_BIT			BIT(4)
 #define X5_OSC_RATE			24000000
 /* The oscillator, as parent of a gate */
 #define X5_OSC				0xff
@@ -91,6 +94,11 @@ struct x5_clk_desc {
 	[_id] = { .offset = X5_HSIO_GATE, .bit = (_bit) + 1, .parent = (_parent), __VA_ARGS__ }
 
 static const struct x5_clk_desc x5_clks[] = {
+	[X5_BT1120_PCLK] = {
+		.offset = 0x98, .bit = 4 + 1, .parent = X5_TOP_APB_CLK,
+	},
+	X5_GEN(X5_BT1120_PIXEL_CLK, 0x25),
+	X5_GEN(X5_BT1120_ACLK, 0x28, .noc_port = 27 + 1),
 	X5_GEN(X5_TOP_APB_CLK, 0x05),
 	X5_GEN(X5_HSIO_ENET_AXI_CLK, 0x35, .noc_port = X5_NOC_PORT_ENET + 1),
 	X5_GEN(X5_HSIO_ENET_RGMII_CLK, 0x36),
@@ -193,12 +201,45 @@ static ulong x5_pll_rate(void __iomem *pll, bool r_out)
 	return DIV_ROUND_CLOSEST_ULL(rate, div);
 }
 
-static ulong x5_gen_parent_rate(struct x5_clk_priv *priv, u32 val)
+/* 24 MHz x 198 / 8 / 2 = 297 MHz. Never retune a live output. */
+static int x5_display_pll_start(void __iomem *pll)
+{
+	u32 val;
+	int ret;
+
+	if (readl(pll + X5_PLL_POSTDIV) & X5_PLL_OUTPUTS)
+		return (readl(pll + X5_PLL_POSTDIV) & BIT(22)) ? 0 : -EBUSY;
+
+	writel(0x2838, pll + X5_PLL_CFG);
+	writel(FIELD_PREP(X5_PLL_FBDIV_MINT, 198 - X5_PLL_MINT_OFFSET),
+	       pll + X5_PLL_FBDIV);
+	/* Integer mode, high VCO range. */
+	writel(0x3030, pll + X5_PLL_CFG);
+	writel(FIELD_PREP(X5_PLL_POSTDIV_P_DIVVCO, 0xc) |
+	       FIELD_PREP(X5_PLL_POSTDIV_R_DIVVCO, 0xc) |
+	       FIELD_PREP(X5_PLL_POSTDIV_P_DIV, 1) |
+	       FIELD_PREP(X5_PLL_POSTDIV_R_DIV, 1) | 3, pll + X5_PLL_POSTDIV);
+	setbits_le32(pll + X5_PLL_FBDIV, BIT(26));
+	setbits_le32(pll + X5_PLL_CFG, 3);
+	ret = readl_poll_timeout(pll + 0xc, val, val & BIT(0), 1000);
+	if (!ret)
+		setbits_le32(pll + X5_PLL_POSTDIV, BIT(22));
+
+	return ret;
+}
+
+static ulong x5_gen_parent_rate(struct x5_clk_priv *priv, ulong id, u32 val)
 {
 	u32 mux = FIELD_GET(X5_GEN_MUX, val);
 
 	if (!mux)
 		return X5_OSC_RATE;
+
+	if (id == X5_BT1120_PIXEL_CLK) {
+		if (mux > 4)
+			return 0;
+		return x5_pll_rate(priv->base + (mux & 1 ? X5_DISP_PLL : 0x40), mux > 2);
+	}
 
 	return x5_pll_rate(priv->base + x5_gen_parents[mux].offset,
 			   x5_gen_parents[mux].r_out);
@@ -221,7 +262,7 @@ static ulong x5_clk_id_rate(struct x5_clk_priv *priv, ulong id)
 		return x5_clk_id_rate(priv, desc->parent);
 
 	val = readl(priv->base + desc->offset);
-	rate = x5_gen_parent_rate(priv, val);
+	rate = x5_gen_parent_rate(priv, id, val);
 
 	return DIV_ROUND_CLOSEST(rate, (FIELD_GET(X5_GEN_PREDIV, val) + 1) *
 				       (FIELD_GET(X5_GEN_POSTDIV, val) + 1));
@@ -238,12 +279,23 @@ static ulong x5_clk_set_rate(struct clk *clk, ulong rate)
 	const struct x5_clk_desc *desc = x5_clk_desc(clk->id);
 	ulong parent_rate, best_diff = ULONG_MAX;
 	u32 pre, best_pre = 1, best_post = 1;
+	u32 val;
+	int ret;
 
-	/* The parents are kept as they are, and the gates have no divider */
 	if (!desc || desc->bit || !rate)
 		return -EINVAL;
 
-	parent_rate = x5_gen_parent_rate(priv, readl(priv->base + desc->offset));
+	if (clk->id == X5_BT1120_PIXEL_CLK) {
+		ret = x5_display_pll_start(priv->base + X5_DISP_PLL);
+		if (ret)
+			return ret;
+	}
+
+	val = readl(priv->base + desc->offset);
+	/* Select display PLL P for pixels and CPU PLL P for AXI. */
+	if (clk->id == X5_BT1120_PIXEL_CLK || clk->id == X5_BT1120_ACLK)
+		val = (val & ~X5_GEN_MUX) | FIELD_PREP(X5_GEN_MUX, 1);
+	parent_rate = x5_gen_parent_rate(priv, clk->id, val);
 	if (!parent_rate)
 		return -EINVAL;
 
@@ -262,7 +314,8 @@ static ulong x5_clk_set_rate(struct clk *clk, ulong rate)
 	}
 
 	clrsetbits_le32(priv->base + desc->offset,
-			X5_GEN_PREDIV | X5_GEN_POSTDIV,
+			X5_GEN_PREDIV | X5_GEN_POSTDIV | X5_GEN_MUX,
+			(val & X5_GEN_MUX) |
 			FIELD_PREP(X5_GEN_PREDIV, best_pre - 1) |
 			FIELD_PREP(X5_GEN_POSTDIV, best_post - 1));
 
@@ -312,6 +365,9 @@ static int x5_clk_enable(struct clk *clk)
 	}
 
 	setbits_le32(priv->base + desc->offset, x5_clk_enable_bit(desc));
+
+	if (clk->id == X5_BT1120_ACLK)
+		clrbits_le32(priv->base + X5_MIX_RESET, X5_BT1120_BIT);
 
 	if (!desc->noc_port)
 		return 0;
@@ -381,4 +437,54 @@ U_BOOT_DRIVER(x5_clk) = {
 	.probe		= x5_clk_probe,
 	.priv_auto	= sizeof(struct x5_clk_priv),
 	.ops		= &x5_clk_ops,
+};
+
+static ulong x5_dsp_get_rate(struct clk *clk)
+{
+	void __iomem *base = dev_read_addr_ptr(clk->dev);
+	u32 val = readl(base + 0x820);
+	ulong rate;
+
+	rate = FIELD_GET(X5_GEN_MUX, val) ? x5_pll_rate(base, false) : X5_OSC_RATE;
+	return DIV_ROUND_CLOSEST(rate, (FIELD_GET(X5_GEN_PREDIV, val) + 1) *
+				       (FIELD_GET(X5_GEN_POSTDIV, val) + 1));
+}
+
+static int x5_dsp_enable(struct clk *clk)
+{
+	void __iomem *base = dev_read_addr_ptr(clk->dev);
+
+	switch (clk->id) {
+	case X5_DSP_I2C_PCLK:
+		/* The transmitter on this bus also needs the GPIO bank. */
+		setbits_le32(base + 0x10, BIT(21) | BIT(13));
+		clrbits_le32(base + 0x14, BIT(19) | BIT(13));
+		break;
+	case X5_DSP_UART_CLK:
+		setbits_le32(base + 0x10, BIT(14));
+		break;
+	case X5_DSP_APB_CLK:
+		break;
+	default:
+		return -ENOENT;
+	}
+
+	return 0;
+}
+
+static const struct clk_ops x5_dsp_ops = {
+	.get_rate = x5_dsp_get_rate,
+	.enable = x5_dsp_enable,
+};
+
+static const struct udevice_id x5_dsp_ids[] = {
+	{ .compatible = "d-robotics,x5-dsp-crm" },
+	{ }
+};
+
+U_BOOT_DRIVER(x5_dsp_clk) = {
+	.name = "x5_dsp_clk",
+	.id = UCLASS_CLK,
+	.of_match = x5_dsp_ids,
+	.ops = &x5_dsp_ops,
 };
