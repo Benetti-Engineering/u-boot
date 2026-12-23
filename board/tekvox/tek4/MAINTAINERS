@@ -1,0 +1,8 @@
+TEKVOX TEK4 BOARD
+M:	Giulio Benetti <giulio.benetti+tekvox@benettiengineering.com>
+S:	Maintained
+F:	arch/arm/dts/imx6ull-tekvox-tek4*
+F:	board/tekvox/tek4/
+F:	configs/tekvox-tek4_defconfig
+F:	doc/board/tekvox/
+F:	include/configs/tekvox-tek4.h

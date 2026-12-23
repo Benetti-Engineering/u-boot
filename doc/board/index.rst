@@ -67,6 +67,7 @@ Board-specific doc
    starfive/index
    ste/index
    tbs/index
+   tekvox/index
    thead/index
    theobroma-systems/index
    ti/index
