@@ -38,6 +38,15 @@
 
 #define MIIM_BCM_CHANNEL_WIDTH    0x2000
 
+#define MIIM_BCM5221_INTREG		0x1a	/* Interrupt register */
+#define MIIM_BCM5221_IR_MASK		BIT(8)	/* Mask all interrupts */
+#define MIIM_BCM5221_AEGSR		0x1c	/* Aux Error & General Status */
+#define MIIM_BCM5221_AEGSR_MDIX_DIS	BIT(11)	/* Disable auto MDIX */
+#define MIIM_BCM5221_BRCMTEST		0x1f	/* Broadcom test register */
+#define MIIM_BCM5221_BT_SRE		BIT(7)	/* Shadow register enable */
+#define MIIM_BCM5221_SHDW_AM4		0x1a	/* Shadow auxiliary mode 4 */
+#define MIIM_BCM5221_SHDW_AM4_FORCE_LPM	BIT(1)	/* Force low power mode */
+
 #define BCM54810_SHD_CLK_CTL				0x3
 #define BCM54810_SHD_CLK_CTL_GTXCLK_EN			BIT(9)
 
@@ -440,6 +449,57 @@ static int bcm5482_startup(struct phy_device *phydev)
 	/* Parse BCM54xx copper aux status register */
 	return bcm54xx_parse_status(phydev);
 }
+
+static int bcm5221_config(struct phy_device *phydev)
+{
+	int brcmtest, ret;
+
+	/* This waits for the PHY to clear the reset bit */
+	ret = phy_reset(phydev);
+	if (ret < 0)
+		return ret;
+
+	/* Interrupts are not used, mask them all */
+	ret = phy_write(phydev, MDIO_DEVAD_NONE, MIIM_BCM5221_INTREG,
+			MIIM_BCM5221_IR_MASK);
+	if (ret < 0)
+		return ret;
+
+	/* Enable auto MDIX, a strap pin can disable it by default */
+	ret = phy_clear_bits(phydev, MDIO_DEVAD_NONE, MIIM_BCM5221_AEGSR,
+			     MIIM_BCM5221_AEGSR_MDIX_DIS);
+	if (ret < 0)
+		return ret;
+
+	brcmtest = phy_read(phydev, MDIO_DEVAD_NONE, MIIM_BCM5221_BRCMTEST);
+	if (brcmtest < 0)
+		return brcmtest;
+
+	/* Enable shadow register access */
+	ret = phy_set_bits(phydev, MDIO_DEVAD_NONE, MIIM_BCM5221_BRCMTEST,
+			   MIIM_BCM5221_BT_SRE);
+	if (ret < 0)
+		return ret;
+
+	/* Exit low power mode */
+	ret = phy_clear_bits(phydev, MDIO_DEVAD_NONE, MIIM_BCM5221_SHDW_AM4,
+			     MIIM_BCM5221_SHDW_AM4_FORCE_LPM);
+
+	/* Disable shadow register access */
+	phy_write(phydev, MDIO_DEVAD_NONE, MIIM_BCM5221_BRCMTEST, brcmtest);
+
+	return ret;
+}
+
+U_BOOT_PHY_DRIVER(bcm5221) = {
+	.name = "Broadcom BCM5221",
+	.uid = 0x004061e0,
+	.mask = 0xfffffff0,
+	.features = PHY_BASIC_FEATURES,
+	.config = &bcm5221_config,
+	.startup = &genphy_startup,
+	.shutdown = &genphy_shutdown,
+};
 
 U_BOOT_PHY_DRIVER(bcm54210e) = {
 	.name = "Broadcom BCM54210E",
