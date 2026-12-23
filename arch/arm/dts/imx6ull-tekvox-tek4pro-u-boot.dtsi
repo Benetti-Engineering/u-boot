@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+/*
+ * Copyright (C) 2023 TEKVOX, Inc.
+ * Author(s): James Autry <jautry@tekvox.com>
+ *	      Giulio Benetti <giulio.benetti+tekvox@benettiengineering.com>
+ */
+
+/ {
+	wdt-reboot {
+		compatible = "wdt-reboot";
+		wdt = <&wdog1>;
+	};
+};

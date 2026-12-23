@@ -1,10 +1,12 @@
 .. SPDX-License-Identifier: GPL-2.0+
 
-TEKVOX TEK4
-===========
+TEKVOX TEK4 and TEK4PRO
+=======================
 
 The TEKVOX TEK4 is a networked AV controller based on the NXP i.MX6ULL SoC,
 with 512 MiB of DDR3, an eMMC and a 10/100 Mbit/s Ethernet port.
+
+The TEK4PRO adds a second Ethernet port, audio, relays and more serial ports.
 
 Building
 --------
@@ -12,7 +14,7 @@ Building
 .. code-block:: bash
 
    $ export CROSS_COMPILE=arm-linux-gnueabihf-
-   $ make tekvox-tek4_defconfig
+   $ make tekvox-tek4_defconfig       # or tekvox-tek4pro_defconfig
    $ make
 
 This generates the ``u-boot-dtb.imx`` image.

@@ -702,6 +702,17 @@ config TARGET_TEKVOX_TEK4
 	  Support for the TEKVOX TEK4 board, a networked AV controller based
 	  on the NXP i.MX6ULL SoC.
 
+config TARGET_TEKVOX_TEK4PRO
+	bool "TEKVOX TEK4PRO"
+	depends on MX6ULL
+	select BOARD_LATE_INIT
+	select DM
+	select DM_THERMAL
+	imply CMD_DM
+	help
+	  Support for the TEKVOX TEK4PRO board. Compared to the TEK4 it has a
+	  second Ethernet port, audio, relays and more serial ports.
+
 config TARGET_O4_IMX6ULL_NANO
 	bool "O4-iMX6ULL-NANO"
 	depends on MX6ULL

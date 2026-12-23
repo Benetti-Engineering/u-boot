@@ -25,6 +25,15 @@ static int setup_fec_clocks(void)
 	struct iomuxc *const iomuxc_regs = (struct iomuxc *)IOMUXC_BASE_ADDR;
 	int ret;
 
+	if (IS_ENABLED(CONFIG_TARGET_TEKVOX_TEK4PRO)) {
+		/*
+		 * Use external 50MHz oscillator as REF_CLK1 input for ENET1,
+		 * set gpr1[13], clear gpr1[17].
+		 */
+		clrsetbits_le32(&iomuxc_regs->gpr[1], IOMUX_GPR1_FEC1_MASK,
+				IOMUX_GPR1_FEC1_CLOCK_MUX2_SEL_MASK);
+	}
+
 	/*
 	 * Use external 50MHz oscillator as REF_CLK2 input for ENET2,
 	 * set gpr1[14], clear gpr1[18].
