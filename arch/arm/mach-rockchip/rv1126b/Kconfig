@@ -1,0 +1,21 @@
+if ROCKCHIP_RV1126B
+
+config TARGET_LUCKFOX_AURA_RV1126B
+	bool "Luckfox Aura"
+	help
+	  Luckfox Aura is a single board computer with a RV1126B SoC, LPDDR4X
+	  memory, a microSD slot, Gigabit Ethernet and USB.
+
+config ROCKCHIP_BOOT_MODE_REG
+	default 0x20130220
+
+config ROCKCHIP_STIMER_BASE
+	default 0x20a00000
+
+config SYS_SOC
+	default "rv1126b"
+
+config SYS_CONFIG_NAME
+	default "rv1126b_common"
+
+endif
