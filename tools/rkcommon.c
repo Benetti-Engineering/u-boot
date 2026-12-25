@@ -127,6 +127,8 @@ struct header1_info {
  * @spl_size:		Spl size(include extra 4-bytes spl header)
  * @spl_rc4:		RC4 encode the SPL binary (same key as header)
  * @header_ver:		header block version
+ * @boot_addr:		Load address of the "boot" image, header v2 only. 0 for
+ *			the default one of the BootROM
  */
 struct spl_info {
 	const char *imagename;
@@ -134,6 +136,7 @@ struct spl_info {
 	const uint32_t spl_size;
 	const bool spl_rc4;
 	const uint32_t header_ver;
+	const uint32_t boot_addr;
 };
 
 static struct spl_info spl_infos[] = {
@@ -155,6 +158,7 @@ static struct spl_info spl_infos[] = {
 	{ "rk3588", "RK35", 0x100000 - 0x1000, false, RK_HEADER_V2 },
 	{ "rv1108", "RK11", 0x1800, false, RK_HEADER_V1 },
 	{ "rv1126", "110B", 0x10000 - 0x1000, false, RK_HEADER_V1 },
+	{ "rv1126b", "110F", 0x10000 - 0x1000, false, RK_HEADER_V2, 0x4fe00000 },
 };
 
 /**
@@ -186,6 +190,11 @@ static struct spl_info *rkcommon_get_spl_info(char *imagename)
 
 	if (!imagename)
 		return NULL;
+
+	/* An exact match goes first, to tell rv1126b from rv1126 */
+	for (i = 0; i < ARRAY_SIZE(spl_infos); i++)
+		if (!strcmp(imagename, spl_infos[i].imagename))
+			return spl_infos + i;
 
 	for (i = 0; i < ARRAY_SIZE(spl_infos); i++)
 		if (!strncmp(imagename, spl_infos[i].imagename, 6))
@@ -342,6 +351,7 @@ static void rkcommon_set_header0(void *buf, struct image_tool_params *params)
 
 static void rkcommon_set_header0_v2(void *buf, struct image_tool_params *params)
 {
+	struct spl_info *info = rkcommon_get_spl_info(params->imagename);
 	struct header0_info_v2 *hdr = buf;
 	uint32_t sector_offset, image_sector_count;
 	uint32_t image_size_array[2];
@@ -363,6 +373,8 @@ static void rkcommon_set_header0_v2(void *buf, struct image_tool_params *params)
 		hdr->images[i].size_and_off = cpu_to_le32((image_sector_count
 							<< 16) + sector_offset);
 		hdr->images[i].address = 0xFFFFFFFF;
+		if (i == 1 && info->boot_addr)
+			hdr->images[i].address = cpu_to_le32(info->boot_addr);
 		hdr->images[i].counter = cpu_to_le32(i + 1);
 		image_ptr = buf + sector_offset * RK_BLK_SIZE;
 		do_sha256_hash(image_ptr, image_size_array[i],
