@@ -195,6 +195,9 @@ List of mainline supported Rockchip boards:
      - Edgeble Neural Compute Module 2 SoM - Neu2/Neu2k (neu2-io-r1126)
      - Itead Sonoff iHost (sonoff-ihost-rv1126)
 
+* rv1126b
+     - Luckfox Aura (luckfox-aura-rv1126b)
+
 Building
 --------
 
@@ -317,6 +320,16 @@ To build rk3576 boards:
         export BL31=../rkbin/bin/rk35/rk3576_bl31_v1.04.elf
         export ROCKCHIP_TPL=../rkbin/bin/rk35/rk3576_ddr_lp4_2112MHz_lp5_2736MHz_v1.03.bin
         make roc-pc-rk3576_defconfig
+        make CROSS_COMPILE=aarch64-linux-gnu-
+
+To build rv1126b boards, with TF-A v2.16.0 or later:
+
+.. code-block:: bash
+
+        make -C ../trusted-firmware-a CROSS_COMPILE=aarch64-linux-gnu- PLAT=rv1126b bl31
+        export BL31=../trusted-firmware-a/build/rv1126b/release/bl31/bl31.elf
+        export ROCKCHIP_TPL=../rkbin/bin/rv11/rv1126b_ddr_1332MHz_v1.10.bin
+        make luckfox-aura-rv1126b_defconfig
         make CROSS_COMPILE=aarch64-linux-gnu-
 
 To build rk3588 boards:

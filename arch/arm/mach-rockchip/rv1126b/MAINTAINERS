@@ -1,0 +1,5 @@
+LUCKFOX-AURA-RV1126B
+M:	Giulio Benetti <giulio.benetti@benettiengineering.com>
+S:	Maintained
+F:	arch/arm/dts/rv1126b*
+F:	configs/luckfox-aura-rv1126b_defconfig
