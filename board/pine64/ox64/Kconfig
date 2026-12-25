@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-2.0+
+
+if TARGET_PINE64_OX64
+
+config SYS_BOARD
+	default "ox64"
+
+config SYS_VENDOR
+	default "pine64"
+
+config SYS_CPU
+	default "bl808"
+
+config SYS_SOC
+	default "bl808"
+
+config SYS_CONFIG_NAME
+	default "ox64"
+
+config TEXT_BASE
+	default 0x50200000
+
+config SPL_TEXT_BASE
+	default 0x3ef80000
+
+config SPL_OPENSBI_LOAD_ADDR
+	default 0x50000000
+
+config BOARD_SPECIFIC_OPTIONS
+	def_bool y
+	select BOUFFALOLAB_BL808
+
+endif

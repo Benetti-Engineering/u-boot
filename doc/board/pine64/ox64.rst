@@ -1,0 +1,68 @@
+.. SPDX-License-Identifier: GPL-2.0+
+
+Ox64
+====
+
+Pine64 Ox64 is a small board based on Bouffalo Lab BL808, with:
+
+- a 64-bit T-Head C906 core (D0), where U-Boot runs
+- a 32-bit T-Head E907 core (M0), where the BootROM runs
+- 64 MiB of embedded PSRAM
+- 16 MiB of SPI NOR flash
+- a microSD card slot
+
+Boot flow
+---------
+
+The BootROM runs on M0 and maps the SPI NOR flash at 0x58000000. It starts the
+first instructions of SPL on M0. They start D0 at the same address, and then
+leave M0 idle. They are encoded the same way on both cores.
+
+On D0, SPL runs in place from the flash with its data in SRAM. It sets up the
+clocks and the PSRAM, then it loads OpenSBI and U-Boot proper, that are in a FIT
+image that follows it. No firmware is needed on M0, and there are no binary
+blobs.
+
+========  ==============================
+Offset    Content
+========  ==============================
+0x00000   boot header, for the BootROM
+0x01000   SPL
+0x20000   FIT with OpenSBI, U-Boot and DT
+========  ==============================
+
+Building
+--------
+
+OpenSBI needs the BL808 support, that is part of its generic platform:
+
+.. code-block:: bash
+
+   export CROSS_COMPILE=<riscv64 toolchain prefix>
+   cd <opensbi>
+   make PLATFORM=generic
+   cd <u-boot>
+   make pine64_ox64_defconfig
+   make OPENSBI=<opensbi>/build/platform/generic/firmware/fw_dynamic.bin
+
+This generates ``u-boot-with-spl.bin``.
+
+Flashing
+--------
+
+Connect a 3.3 V UART adapter to GPIO14 (board TX) and GPIO15 (board RX). Hold
+the BOOT button while powering the board to enter the UART download mode, then
+write ``u-boot-with-spl.bin`` at offset 0 of the flash with a tool that supports
+BL808, for example ``bflb-iot-tool`` by Bouffalo Lab:
+
+.. code-block:: bash
+
+   bflb-iot-tool --chipname bl808 --interface uart --port /dev/ttyUSB0 \
+                 --baudrate 230400 --addr 0x0 --single \
+                 --firmware u-boot-with-spl.bin
+
+Console
+-------
+
+The console is on UART3 at 2000000 baud, 8N1: pin 32 of the board is TX (GPIO16)
+and pin 31 is RX (GPIO17). The UART adapter must support this baud rate.
