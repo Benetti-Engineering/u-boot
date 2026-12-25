@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "rv1126b-u-boot.dtsi"
+
+/* U-Boot does not handle the clock and the reset GPIO in the PHY node */
+&gmac {
+	assigned-clocks = <&cru CLK_MAC_OUT2IO>;
+	assigned-clock-rates = <25000000>;
+	snps,reset-active-low;
+	snps,reset-delays-us = <0 20000 100000>;
+	snps,reset-gpio = <&gpio6 RK_PB6 GPIO_ACTIVE_HIGH>;
+};
+
+&sd_det {
+	bootph-pre-ram;
+	bootph-some-ram;
+};
