@@ -304,7 +304,7 @@ static int rockchip_usb2phy_probe(struct udevice *dev)
 		return -EINVAL;
 	}
 
-	ret = clk_get_by_name(dev, "phyclk", &priv->phyclk);
+	ret = clk_get_by_name_optional(dev, "phyclk", &priv->phyclk);
 	if (ret) {
 		dev_err(dev, "failed to get the phyclk (ret=%d)\n", ret);
 		return ret;
@@ -543,6 +543,22 @@ static const struct rockchip_usb2phy_cfg rk3588_phy_cfgs[] = {
 	{ /* sentinel */ }
 };
 
+static const struct rockchip_usb2phy_cfg rv1126b_phy_cfgs[] = {
+	{
+		.reg		= 0x21400000,
+		.clkout_ctl	= { 0x10028, 3, 3, 1, 0 },
+		.port_cfgs	= {
+			[USB2PHY_PORT_OTG] = {
+				.phy_sus	= { 0x10020, 8, 0, 0, 0x1d1 },
+			},
+			[USB2PHY_PORT_HOST] = {
+				.phy_sus	= { 0x1001c, 8, 0, 0x1d2, 0x1d1 },
+			}
+		},
+	},
+	{ /* sentinel */ }
+};
+
 static const struct udevice_id rockchip_usb2phy_ids[] = {
 	{
 		.compatible = "rockchip,rk3308-usb2phy",
@@ -575,6 +591,10 @@ static const struct udevice_id rockchip_usb2phy_ids[] = {
 	{
 		.compatible = "rockchip,rk3588-usb2phy",
 		.data = (ulong)&rk3588_phy_cfgs,
+	},
+	{
+		.compatible = "rockchip,rv1126b-usb2phy",
+		.data = (ulong)&rv1126b_phy_cfgs,
 	},
 	{ /* sentinel */ }
 };
