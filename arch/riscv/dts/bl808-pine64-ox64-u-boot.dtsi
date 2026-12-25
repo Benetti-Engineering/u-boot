@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (C) 2026 Giulio Benetti <giulio.benetti@benettiengineering.com>
+ */
+
+#include <config.h>
+
+/ {
+	cpus {
+		bootph-pre-ram;
+	};
+
+	soc {
+		bootph-pre-ram;
+	};
+
+	binman: binman {
+	};
+};
+
+&binman {
+	filename = "u-boot-with-spl.bin";
+	pad-byte = <0xff>;
+
+	mkimage {
+		args = "-T bflbimage";
+
+		u-boot-spl {
+		};
+	};
+
+	fit {
+		offset = <CONFIG_SPL_PAD_TO>;
+		description = "OpenSBI and U-Boot for Bouffalo Lab BL808";
+		#address-cells = <1>;
+		fit,fdt-list = "of-list";
+
+		images {
+			opensbi {
+				description = "OpenSBI fw_dynamic firmware";
+				type = "firmware";
+				os = "opensbi";
+				arch = "riscv";
+				compression = "none";
+				load = <CONFIG_SPL_OPENSBI_LOAD_ADDR>;
+				entry = <CONFIG_SPL_OPENSBI_LOAD_ADDR>;
+
+				opensbi {
+					filename = "fw_dynamic.bin";
+					missing-msg = "opensbi";
+				};
+			};
+
+			uboot {
+				description = "U-Boot";
+				type = "standalone";
+				os = "U-Boot";
+				arch = "riscv";
+				compression = "none";
+				load = <CONFIG_TEXT_BASE>;
+
+				u-boot-nodtb {
+				};
+			};
+
+			@fdt-SEQ {
+				fit,operation = "gen-fdt-nodes";
+				description = "NAME";
+				type = "flat_dt";
+				compression = "none";
+			};
+		};
+
+		configurations {
+			default = "@conf-DEFAULT-SEQ";
+
+			@conf-SEQ {
+				description = "NAME";
+				firmware = "opensbi";
+				loadables = "uboot";
+				fdt = "fdt-SEQ";
+			};
+		};
+	};
+};
+
+&cpu0 {
+	bootph-pre-ram;
+};
+
+&mm_glb {
+	bootph-all;
+};
+
+&uart3 {
+	/* OpenSBI doesn't handle clocks */
+	clock-frequency = <40000000>;
+	current-speed = <2000000>;
+	bootph-all;
+};

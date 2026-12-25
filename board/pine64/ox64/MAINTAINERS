@@ -1,0 +1,16 @@
+OX64
+M:	Giulio Benetti <giulio.benetti@benettiengineering.com>
+S:	Maintained
+F:	arch/riscv/cpu/bl808/
+F:	arch/riscv/dts/bl808*
+F:	arch/riscv/include/asm/arch-bl808/
+F:	board/pine64/ox64/
+F:	configs/pine64_ox64_defconfig
+F:	doc/board/pine64/
+F:	include/configs/ox64.h
+F:	drivers/clk/clk_bl808.c
+F:	drivers/mmc/bl808_sdhci.c
+F:	drivers/serial/serial_bl808.c
+F:	include/dt-bindings/clock/bflb,bl808-clk.h
+F:	include/dt-bindings/reset/bflb,bl808-reset.h
+F:	tools/bflbimage.c

@@ -43,6 +43,13 @@ config TARGET_MILKV_DUO_256M
 config TARGET_OPENPITON_RISCV64
 	bool "Support RISC-V cores on OpenPiton SoC"
 
+config TARGET_PINE64_OX64
+	bool "Support Pine64 Ox64 Board"
+	help
+	  The Pine64 Ox64 is a small board based on the Bouffalo Lab BL808 SoC,
+	  that has 64 MiB of embedded PSRAM, with 16 MiB of SPI NOR flash and a
+	  microSD card slot. U-Boot runs on its 64-bit T-Head C906 core.
+
 config TARGET_QEMU_VIRT
 	bool "Support QEMU Virt & RVVM Boards"
 	select BOARD_LATE_INIT
@@ -129,6 +136,7 @@ source "board/canaan/k230_canmv/Kconfig"
 source "board/emulation/qemu-riscv/Kconfig"
 source "board/microchip/mpfs_generic/Kconfig"
 source "board/openpiton/riscv64/Kconfig"
+source "board/pine64/ox64/Kconfig"
 source "board/sifive/unleashed/Kconfig"
 source "board/sifive/unmatched/Kconfig"
 source "board/sipeed/maix/Kconfig"
@@ -143,6 +151,7 @@ source "board/xilinx/mbv/Kconfig"
 
 # platform-specific options below
 source "arch/riscv/cpu/andes/Kconfig"
+source "arch/riscv/cpu/bl808/Kconfig"
 source "arch/riscv/cpu/cv1800b/Kconfig"
 source "arch/riscv/cpu/fu540/Kconfig"
 source "arch/riscv/cpu/fu740/Kconfig"
