@@ -129,6 +129,21 @@ config CLK_BCM6345
 	  This clock driver adds support for enabling and disabling peripheral
 	  clocks on BCM6345 SoCs. HW has no rate changing capabilities.
 
+config CLK_BL808
+	bool "Clock driver for Bouffalo Lab BL808"
+	depends on CLK
+	help
+	  This enables the driver for the clock controllers of the MCU and
+	  multimedia domains of Bouffalo Lab BL808. The PLLs and the root
+	  clocks have to be already set up, U-Boot SPL does it.
+
+config SPL_CLK_BL808
+	bool "Clock driver for Bouffalo Lab BL808 in SPL"
+	depends on SPL_CLK
+	help
+	  This enables the driver for the clock controllers of the MCU and
+	  multimedia domains of Bouffalo Lab BL808 in SPL.
+
 config CLK_BOSTON
 	def_bool y if TARGET_BOSTON
 	depends on CLK
