@@ -22,6 +22,7 @@
 	"fdtfile=" CONFIG_DEFAULT_FDT_FILE "\0" \
 	"kernel_addr_r=0x50200000\0" \
 	"fdt_addr_r=0x51e00000\0" \
+	"fdtoverlay_addr_r=0x51ec0000\0" \
 	"scriptaddr=0x51e80000\0" \
 	"pxefile_addr_r=0x51f00000\0" \
 	"kernel_comp_addr_r=0x52000000\0" \
