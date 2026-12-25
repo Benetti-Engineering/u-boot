@@ -284,6 +284,14 @@ config DEBUG_UART_ESP32
 	  will need to provide parameters to make this work. The driver will
 	  be available until the real driver-model serial is running.
 
+config DEBUG_UART_BL808
+	bool "Bouffalo Lab BL808 UART"
+	depends on BL808_SERIAL
+	help
+	  Select this to enable a debug UART using the serial_bl808 driver. You
+	  will need to provide parameters to make this work. The driver will
+	  be available until the real driver-model serial is running.
+
 config DEBUG_UART_BCM6345
 	bool "BCM6345 UART"
 	depends on BCM6345_SERIAL
@@ -729,6 +737,12 @@ config BCM6345_SERIAL
 	depends on DM_SERIAL
 	help
 	  Select this to enable UART on BCM6345 SoCs.
+
+config BL808_SERIAL
+	bool "Support for Bouffalo Lab BL808 UART"
+	depends on DM_SERIAL && RISCV
+	help
+	  Select this to enable the UARTs of Bouffalo Lab BL808.
 
 config COREBOOT_SERIAL
 	bool "Coreboot UART support"
