@@ -39,6 +39,14 @@ secondary_harts_relocation_error:
 .section .text
 .globl _start
 _start:
+#if CONFIG_IS_ENABLED(RISCV_SOC_BOOT0_HOOK)
+	/*
+	 * SoCs that must run something before anything else, from wherever the
+	 * boot ROM put us, provide it as a macro in this header.
+	 */
+#include <asm/arch/boot0.h>
+	RISCV_SOC_BOOT0_HOOK
+#endif
 #if CONFIG_IS_ENABLED(RISCV_MMODE)
 	csrr	a0, CSR_MHARTID
 #endif
