@@ -66,6 +66,11 @@
 #define WIFIPLL_BASE			((void __iomem *)BL808_GLB_BASE + 0x810)
 #define CPUPLL_BASE			((void __iomem *)BL808_CCI_BASE + 0x7d0)
 
+/* In the always-on domain */
+#define HBN_GLB				0x30
+#define  HBN_GLB_UART_CLK_SEL_XCLK	BIT(15)
+#define  HBN_GLB_XCLK_SEL_XTAL		BIT(0)
+
 /* MM_GLB_CLK_CTRL_CPU */
 #define CLK_CTRL_CPU_BCLK2X_PROT_DONE	BIT(20)
 #define CLK_CTRL_CPU_BCLK2X_ACT_PULSE	BIT(18)
@@ -277,4 +282,8 @@ void bl808_clock_init(void)
 	clrsetbits_le32(base + MM_GLB_CLK_CTRL_CPU, CLK_CTRL_CPU_UART_CLK_SEL,
 			FIELD_PREP(CLK_CTRL_CPU_UART_CLK_SEL,
 				   UART_CLK_SEL_XCLK));
+
+	/* The same for the ones of the MCU domain, for the operating system */
+	setbits_le32((void __iomem *)BL808_HBN_BASE + HBN_GLB,
+		     HBN_GLB_UART_CLK_SEL_XCLK | HBN_GLB_XCLK_SEL_XTAL);
 }
