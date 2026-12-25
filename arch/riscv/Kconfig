@@ -441,6 +441,19 @@ config SPL_RISCV_MIMSIC_IPI
 	help
 	  Use M-Mode IMSIC for IPI in M-Mode U-boot SPL.
 
+config RISCV_SOC_BOOT0_HOOK
+	bool
+	help
+	  Run a SoC specific macro, provided by <asm/arch/boot0.h>, before any
+	  other instruction of U-Boot.
+
+config SPL_RISCV_SOC_BOOT0_HOOK
+	bool
+	depends on SPL
+	help
+	  Run a SoC specific macro, provided by <asm/arch/boot0.h>, before any
+	  other instruction of U-Boot SPL.
+
 config SIFIVE_CACHE
 	bool
 	help
