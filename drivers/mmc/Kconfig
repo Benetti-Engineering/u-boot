@@ -631,6 +631,17 @@ config MMC_SDHCI_BCMSTB
 
 	  If unsure, say N.
 
+config MMC_SDHCI_BL808
+	bool "SDHCI support for the Bouffalo Lab BL808 SD/MMC controller"
+	depends on MMC_SDHCI
+	depends on OF_CONTROL
+	help
+	  This selects the SD/MMC controller of Bouffalo Lab BL808.
+
+	  If you have a BL808 platform with SD or MMC devices, say Y here.
+
+	  If unsure, say N.
+
 config MMC_SDHCI_CADENCE
 	bool "SDHCI support for the Cadence SD/SDIO/eMMC controller"
 	depends on MMC_SDHCI
