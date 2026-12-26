@@ -46,6 +46,13 @@
 		};
 	};
 
+	f32k: f32k-clk {
+		compatible = "fixed-clock";
+		clock-frequency = <32768>;
+		clock-output-names = "f32k";
+		#clock-cells = <0>;
+	};
+
 	xtal: xtal-clk {
 		compatible = "fixed-clock";
 		clock-frequency = <40000000>;
@@ -92,6 +99,26 @@
 			};
 		};
 
+		adc: adc@20002000 {
+			compatible = "bflb,bl808-adc";
+			reg = <0x20002000 0x100>, <0x2000f90c 0x30>;
+			reg-names = "gpip", "aon";
+			interrupt-parent = <&mcu_intc>;
+			interrupts = <25>;
+			clocks = <&glb CLK_GLB_GPIP>, <&glb CLK_GLB_ADC>;
+			clock-names = "bus", "adc";
+			resets = <&glb RST_GLB_GPIP>;
+			nvmem-cells = <&adc_calibration>;
+			nvmem-cell-names = "calibration";
+			#io-channel-cells = <1>;
+		};
+
+		trng: rng@20004200 {
+			compatible = "bflb,bl808-trng";
+			reg = <0x20004200 0x100>;
+			clocks = <&glb CLK_GLB_SEC_ENG>;
+		};
+
 		uart0: serial@2000a000 {
 			compatible = "bflb,bl808-uart";
 			reg = <0x2000a000 0x100>;
@@ -136,6 +163,28 @@
 			status = "disabled";
 		};
 
+		pwm: pwm@2000a400 {
+			compatible = "bflb,bl808-pwm";
+			reg = <0x2000a400 0x100>;
+			interrupt-parent = <&mcu_intc>;
+			interrupts = <33>;
+			clocks = <&glb CLK_GLB_PWM>, <&xtal>;
+			clock-names = "bus", "xtal";
+			resets = <&glb RST_GLB_PWM>;
+			#pwm-cells = <3>;
+			status = "disabled";
+		};
+
+		wdt: watchdog@2000a500 {
+			compatible = "bflb,bl808-timer";
+			reg = <0x2000a500 0x100>;
+			interrupt-parent = <&mcu_intc>;
+			interrupts = <36>, <37>, <38>;
+			clocks = <&glb CLK_GLB_TIMER>, <&f32k>;
+			clock-names = "bus", "f32k";
+			resets = <&glb RST_GLB_TIMER>;
+		};
+
 		i2c1: i2c@2000a900 {
 			compatible = "bflb,bl808-i2c";
 			reg = <0x2000a900 0x100>;
@@ -173,6 +222,48 @@
 			clocks = <&xtal>;
 			#phy-cells = <0>;
 			status = "disabled";
+		};
+
+		rtc: rtc@2000f000 {
+			compatible = "bflb,bl808-rtc";
+			reg = <0x2000f000 0x20>;
+			interrupt-parent = <&mcu_intc>;
+			interrupts = <51>;
+			clocks = <&f32k>;
+			sram = <&rtc_sram>;
+		};
+
+		/* The vendor firmware uses the last 512 bytes */
+		sram@20010000 {
+			compatible = "mmio-sram";
+			reg = <0x20010000 0xe00>;
+			ranges = <0x0 0x20010000 0xe00>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			rtc_sram: rtc-sram@0 {
+				reg = <0x0 0x10>;
+			};
+		};
+
+		efuse: efuse@20056000 {
+			compatible = "bflb,bl808-efuse";
+			reg = <0x20056000 0x1000>;
+			clocks = <&glb CLK_GLB_EFUSE>;
+
+			nvmem-layout {
+				compatible = "fixed-layout";
+				#address-cells = <1>;
+				#size-cells = <1>;
+
+				mac_address: mac-address@14 {
+					reg = <0x14 0x6>;
+				};
+
+				adc_calibration: calibration@f0 {
+					reg = <0xf0 0x4>;
+				};
+			};
 		};
 
 		sdhci: mmc@20060000 {
