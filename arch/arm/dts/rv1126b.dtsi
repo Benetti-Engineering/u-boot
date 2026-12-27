@@ -295,6 +295,14 @@
 			status = "disabled";
 		};
 
+		rng@20950000 {
+			compatible = "rockchip,rv1126b-rng", "rockchip,rk3576-rng";
+			reg = <0x0 0x20950000 0x0 0x200>;
+			interrupts = <GIC_SPI 176 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cru HCLK_RKRNG_NS>;
+			resets = <&cru SRST_H_RKRNG_NS>;
+		};
+
 		wdt: watchdog@20b60000 {
 			compatible = "rockchip,rv1126b-wdt", "snps,dw-wdt";
 			reg = <0x0 0x20b60000 0x0 0x100>;
