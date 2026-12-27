@@ -88,7 +88,7 @@
 
 			pinctrl: pinctrl@8c4 {
 				compatible = "bflb,bl808-pinctrl";
-				reg = <0x8c4 0xb8>, <0x154 0x8>;
+				reg = <0x8c4 0xb8>, <0x154 0x8>, <0x144 0x4>;
 				interrupt-parent = <&mcu_intc>;
 				interrupts = <44>;
 				gpio-controller;
@@ -101,7 +101,7 @@
 
 		adc: adc@20002000 {
 			compatible = "bflb,bl808-adc";
-			reg = <0x20002000 0x100>, <0x2000f90c 0x30>;
+			reg = <0x20002000 0x40>, <0x2000f90c 0x30>;
 			reg-names = "gpip", "aon";
 			interrupt-parent = <&mcu_intc>;
 			interrupts = <25>;
@@ -111,6 +111,17 @@
 			nvmem-cells = <&adc_calibration>;
 			nvmem-cell-names = "calibration";
 			#io-channel-cells = <1>;
+		};
+
+		dac: dac@20002040 {
+			compatible = "bflb,bl808-dac";
+			reg = <0x20002040 0x10>, <0x20000120 0x10>;
+			reg-names = "gpip", "glb";
+			clocks = <&glb CLK_GLB_GPIP>, <&glb CLK_GLB_DAC>;
+			clock-names = "bus", "dac";
+			resets = <&glb RST_GLB_GPIP>;
+			#io-channel-cells = <1>;
+			status = "disabled";
 		};
 
 		trng: rng@20004200 {
@@ -192,6 +203,17 @@
 			clocks = <&glb CLK_GLB_TIMER>, <&f32k>;
 			clock-names = "bus", "f32k";
 			resets = <&glb RST_GLB_TIMER>;
+		};
+
+		ir: ir-receiver@2000a600 {
+			compatible = "bflb,bl808-ir";
+			reg = <0x2000a600 0x100>;
+			interrupt-parent = <&mcu_intc>;
+			interrupts = <20>;
+			clocks = <&glb CLK_GLB_IR>, <&glb CLK_GLB_IR_REF>;
+			clock-names = "bus", "ref";
+			resets = <&glb RST_GLB_IR>;
+			status = "disabled";
 		};
 
 		i2c1: i2c@2000a900 {
