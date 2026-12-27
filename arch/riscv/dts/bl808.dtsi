@@ -146,6 +146,8 @@
 			interrupts = <27>;
 			clocks = <&glb CLK_GLB_SPI0>;
 			resets = <&glb RST_GLB_SPI0>;
+			dmas = <&dma0 10 1>, <&dma0 11 1>;
+			dma-names = "rx", "tx";
 			#address-cells = <1>;
 			#size-cells = <0>;
 			status = "disabled";
@@ -214,6 +216,21 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 			status = "disabled";
+		};
+
+		dma0: dma-controller@2000c000 {
+			compatible = "bflb,bl808-dma", "arm,primecell";
+			arm,primecell-periphid = <0x00041080>;
+			reg = <0x2000c000 0x1000>;
+			interrupt-parent = <&mcu_intc>;
+			interrupts = <15>;
+			clocks = <&glb CLK_GLB_DMA0>;
+			clock-names = "apb_pclk";
+			lli-bus-interface-ahb1;
+			mem-bus-interface-ahb1;
+			memcpy-burst-size = <4>;
+			memcpy-bus-width = <32>;
+			#dma-cells = <2>;
 		};
 
 		usb2_phy: phy@2000e500 {
@@ -301,6 +318,23 @@
 			status = "disabled";
 		};
 
+		dma2: dma-controller@30001000 {
+			compatible = "bflb,bl808-mm-dma", "arm,primecell";
+			arm,primecell-periphid = <0x00041080>;
+			reg = <0x30001000 0x1000>;
+			interrupts = <24 IRQ_TYPE_LEVEL_HIGH>, <25 IRQ_TYPE_LEVEL_HIGH>,
+				     <26 IRQ_TYPE_LEVEL_HIGH>, <27 IRQ_TYPE_LEVEL_HIGH>,
+				     <28 IRQ_TYPE_LEVEL_HIGH>, <29 IRQ_TYPE_LEVEL_HIGH>,
+				     <30 IRQ_TYPE_LEVEL_HIGH>, <31 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&glb CLK_GLB_DMA2>;
+			clock-names = "apb_pclk";
+			lli-bus-interface-ahb1;
+			mem-bus-interface-ahb1;
+			memcpy-burst-size = <16>;
+			memcpy-bus-width = <32>;
+			#dma-cells = <2>;
+		};
+
 		uart3: serial@30002000 {
 			compatible = "bflb,bl808-uart";
 			reg = <0x30002000 0x1000>;
@@ -346,6 +380,8 @@
 			interrupts = <23 IRQ_TYPE_LEVEL_HIGH>;
 			clocks = <&mm_glb CLK_MM_SPI>;
 			resets = <&mm_glb RST_MM_SPI>;
+			dmas = <&dma2 2 1>, <&dma2 3 1>;
+			dma-names = "rx", "tx";
 			#address-cells = <1>;
 			#size-cells = <0>;
 			status = "disabled";
