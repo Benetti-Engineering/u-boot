@@ -14,6 +14,7 @@
 #include <linux/log2.h>
 
 #define CDNS_XSPI_MAGIC_NUM_VALUE	0x6522
+#define SL2610_XSPI_MAGIC_NUM_VALUE	0x6523
 #define CDNS_XSPI_MAX_BANKS		8
 #define CDNS_XSPI_NAME			"cadence_xspi"
 
@@ -34,8 +35,23 @@
 /* PHY DLL slave control register */
 #define CDNS_XSPI_CCP_PHY_DLL_SLAVE_CTRL	0x0010
 
+/* PHY DLL master control register */
+#define CDNS_XSPI_CCP_PHY_DLL_MASTER_CTRL	0x000c
+
+/* PHY control register */
+#define CDNS_XSPI_CCP_PHY_CTRL			0x0080
+
 /* DLL PHY control register */
 #define CDNS_XSPI_DLL_PHY_CTRL			0x1034
+#define CDNS_XSPI_DLL_RST_N			BIT(24)
+
+/* Synaptics SL2610 PHY values, read data strobe from internal loopback */
+#define SL2610_XSPI_PHY_CTRL			0x00000000
+#define SL2610_XSPI_PHY_DQ_TIMING		0x80000101
+#define SL2610_XSPI_PHY_DQS_TIMING		0x00300404
+#define SL2610_XSPI_PHY_GATE_LPBK_CTRL		0x00180030
+#define SL2610_XSPI_PHY_DLL_MASTER_CTRL		0x00000013
+#define SL2610_XSPI_PHY_DLL_SLAVE_CTRL		0x00000f3f
 
 /* Command registers */
 #define CDNS_XSPI_CMD_REG_0			0x0000
@@ -57,6 +73,7 @@
 
 /* Controller interrupt status register */
 #define CDNS_XSPI_INTR_STATUS_REG		0x0110
+#define CDNS_XSPI_DLL_LOCK			BIT(0)
 #define CDNS_XSPI_STIG_DONE			BIT(23)
 #define CDNS_XSPI_SDMA_ERROR			BIT(22)
 #define CDNS_XSPI_SDMA_TRIGGER			BIT(21)
@@ -202,9 +219,17 @@ enum cdns_xspi_stig_cmd_dir {
 	CDNS_XSPI_STIG_CMD_DIR_WRITE,
 };
 
+struct cdns_xspi_plat;
+
+struct cdns_xspi_driver_data {
+	u16 magic_num;
+	int (*configure_phy)(struct cdns_xspi_plat *cdns_xspi);
+};
+
 struct cdns_xspi_plat {
 	struct device *dev;
-	struct reset_ctl_bulk *resets;
+	const struct cdns_xspi_driver_data *driver_data;
+	struct reset_ctl_bulk resets;
 
 	void __iomem *iobase;
 	void __iomem *auxbase;

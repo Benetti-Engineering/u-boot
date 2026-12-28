@@ -14,6 +14,7 @@
 #include <spi-mem.h>
 #include <dm/device_compat.h>
 #include <linux/bitops.h>
+#include <linux/delay.h>
 #include <linux/err.h>
 #include <linux/errno.h>
 #include <linux/io.h>
@@ -169,10 +170,10 @@ static int cdns_xspi_controller_init(struct cdns_xspi_plat *cdns_xspi)
 
 	ctrl_ver = readl(cdns_xspi->iobase + CDNS_XSPI_CTRL_VERSION_REG);
 	hw_magic_num = FIELD_GET(CDNS_XSPI_MAGIC_NUM, ctrl_ver);
-	if (hw_magic_num != CDNS_XSPI_MAGIC_NUM_VALUE) {
+	if (hw_magic_num != cdns_xspi->driver_data->magic_num) {
 		dev_err(cdns_xspi->dev,
 			"Incorrect XSPI magic number: %x, expected: %x\n",
-			hw_magic_num, CDNS_XSPI_MAGIC_NUM_VALUE);
+			hw_magic_num, cdns_xspi->driver_data->magic_num);
 		return -ENXIO;
 	}
 
@@ -348,12 +349,44 @@ static void cdns_xspi_print_phy_config(struct cdns_xspi_plat *cdns_xspi)
 		 readl(cdns_xspi->auxbase + CDNS_XSPI_CCP_PHY_DLL_SLAVE_CTRL));
 }
 
+static int sl2610_xspi_configure_phy(struct cdns_xspi_plat *cdns_xspi)
+{
+	u32 val;
+
+	writel(SL2610_XSPI_PHY_CTRL, cdns_xspi->auxbase + CDNS_XSPI_CCP_PHY_CTRL);
+	udelay(10);
+
+	/* Hold the DLL in reset while the PHY is set up */
+	clrbits_le32(cdns_xspi->iobase + CDNS_XSPI_DLL_PHY_CTRL,
+		     CDNS_XSPI_DLL_RST_N);
+
+	writel(SL2610_XSPI_PHY_DQ_TIMING,
+	       cdns_xspi->auxbase + CDNS_XSPI_CCP_PHY_DQ_TIMING);
+	writel(SL2610_XSPI_PHY_DQS_TIMING,
+	       cdns_xspi->auxbase + CDNS_XSPI_CCP_PHY_DQS_TIMING);
+	writel(SL2610_XSPI_PHY_GATE_LPBK_CTRL,
+	       cdns_xspi->auxbase + CDNS_XSPI_CCP_PHY_GATE_LPBCK_CTRL);
+	writel(SL2610_XSPI_PHY_DLL_MASTER_CTRL,
+	       cdns_xspi->auxbase + CDNS_XSPI_CCP_PHY_DLL_MASTER_CTRL);
+	writel(SL2610_XSPI_PHY_DLL_SLAVE_CTRL,
+	       cdns_xspi->auxbase + CDNS_XSPI_CCP_PHY_DLL_SLAVE_CTRL);
+
+	setbits_le32(cdns_xspi->iobase + CDNS_XSPI_DLL_PHY_CTRL,
+		     CDNS_XSPI_DLL_RST_N);
+
+	return readl_poll_timeout(cdns_xspi->iobase + CDNS_XSPI_INTR_STATUS_REG,
+				  val, val & CDNS_XSPI_DLL_LOCK, 10000);
+}
+
 static int cdns_xspi_probe(struct udevice *bus)
 {
 	struct cdns_xspi_plat *cdns_xspi = dev_get_plat(bus);
+	struct clk_bulk clks;
 	struct resource res;
 	int ret = 0;
 
+	cdns_xspi->driver_data =
+		(const struct cdns_xspi_driver_data *)dev_get_driver_data(bus);
 	cdns_xspi->sdma_handler = &cdns_xspi_sdma_handle;
 	cdns_xspi->set_interrupts_handler = &cdns_xspi_set_interrupts;
 	cdns_xspi->cur_cs = 0;
@@ -392,6 +425,31 @@ static int cdns_xspi_probe(struct udevice *bus)
 		return PTR_ERR(cdns_xspi->auxbase);
 	}
 
+	/* Clocks and resets are optional */
+	ret = clk_get_bulk(bus, &clks);
+	if (!ret) {
+		ret = clk_enable_bulk(&clks);
+		if (ret) {
+			dev_err(bus, "Failed to enable clocks\n");
+			return ret;
+		}
+	} else if (ret != -ENOENT && ret != -ENOSYS) {
+		return ret;
+	}
+
+	ret = reset_get_bulk(bus, &cdns_xspi->resets);
+	if (!ret) {
+		reset_assert_bulk(&cdns_xspi->resets);
+		udelay(10);
+		reset_deassert_bulk(&cdns_xspi->resets);
+	} else if (ret != -ENOENT && ret != -ENOTSUPP) {
+		return ret;
+	}
+
+	if (cdns_xspi->driver_data->configure_phy &&
+	    cdns_xspi->driver_data->configure_phy(cdns_xspi))
+		dev_warn(bus, "PHY DLL did not lock\n");
+
 	cdns_xspi_print_phy_config(cdns_xspi);
 
 	ret = cdns_xspi_controller_init(cdns_xspi);
@@ -409,8 +467,8 @@ static int cdns_xspi_remove(struct udevice *dev)
 	struct cdns_xspi_plat *plat = dev_get_plat(dev);
 	int ret = 0;
 
-	if (plat->resets)
-		ret = reset_release_bulk(plat->resets);
+	if (plat->resets.count)
+		ret = reset_release_bulk(&plat->resets);
 
 	return ret;
 }
@@ -431,9 +489,23 @@ static const struct dm_spi_ops cdns_xspi_ops = {
 	.mem_ops	= &cadence_xspi_mem_ops,
 };
 
+static const struct cdns_xspi_driver_data cdns_driver_data = {
+	.magic_num = CDNS_XSPI_MAGIC_NUM_VALUE,
+};
+
+static const struct cdns_xspi_driver_data sl2610_driver_data = {
+	.magic_num = SL2610_XSPI_MAGIC_NUM_VALUE,
+	.configure_phy = sl2610_xspi_configure_phy,
+};
+
 static const struct udevice_id cdns_xspi_of_match[] = {
 	{
 		.compatible = "cdns,xspi-nor",
+		.data = (ulong)&cdns_driver_data,
+	},
+	{
+		.compatible = "syna,sl2610-xspi",
+		.data = (ulong)&sl2610_driver_data,
 	},
 	{/* end of table */}
 };
