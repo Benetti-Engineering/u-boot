@@ -22,6 +22,11 @@
 		mmc1 = &sdhci2;
 		mmc2 = &sdhci1;
 		serial0 = &sm_uart0;
+		serial1 = &sm_uart1;
+		serial2 = &sm_uart3;
+		serial3 = &soc_uart1;
+		spi1 = &sm_spi1;
+		spi2 = &soc_spi3;
 	};
 
 	chosen {
@@ -110,6 +115,15 @@
 			 <3300000 0x1>;
 	};
 
+	rfkill-bt {
+		compatible = "rfkill-gpio";
+		label = "m2-bluetooth";
+		pinctrl-0 = <&w_disable2_pmux>;
+		pinctrl-names = "default";
+		radio-type = "bluetooth";
+		shutdown-gpios = <&portb 18 GPIO_ACTIVE_LOW>;
+	};
+
 	sdio_pwrseq: sdio-pwrseq {
 		compatible = "mmc-pwrseq-simple";
 		pinctrl-0 = <&w_disable1_pmux>;
@@ -148,6 +162,22 @@
 		groups = "GPIO27", "GPIO28";
 	};
 
+	soc_spi3_cs2_pmux: soc-spi3-cs2-pmux {
+		function = "gpio";
+		groups = "GPIO40";
+	};
+
+	soc_spi3_pmux: soc-spi3-pmux {
+		function = "spi5";
+		groups = "GPIO37", "GPIO38", "GPIO41";
+	};
+
+	soc_uart1_pmux: soc-uart1-pmux {
+		drive-strength = <7>;
+		function = "uart5";
+		groups = "GPIO25", "GPIO26";
+	};
+
 	usb_host_pwr_en_pmux: usb-host-pwr-en-pmux {
 		function = "gpio";
 		groups = "GPIO54";
@@ -171,6 +201,11 @@
 	w_disable1_pmux: w-disable1-pmux {
 		function = "gpio";
 		groups = "GPIO48";
+	};
+
+	w_disable2_pmux: w-disable2-pmux {
+		function = "gpio";
+		groups = "GPIO50";
 	};
 };
 
@@ -252,13 +287,79 @@
 		groups = "SM_GPIO3", "SM_GPIO4";
 	};
 
+	sm_i3c0_pmux: i3c0-pmux {
+		drive-strength = <7>;
+		function = "i3c";
+		groups = "SM_GPIO12", "SM_GPIO13";
+	};
+
+	sm_spi1_cs3_pmux: spi1-cs3-pmux {
+		function = "gpio";
+		groups = "SM_GPIO6";
+	};
+
+	sm_spi1_pmux: spi1-pmux {
+		function = "spi1";
+		groups = "SM_GPIO9", "SM_GPIO10", "SM_GPIO11";
+	};
+
+	sm_uart1_pmux: uart1-pmux {
+		drive-strength = <7>;
+		function = "uart1";
+		groups = "SM_GPIO31", "SM_GPIO32", "SM_GPIO35", "SM_GPIO36";
+	};
+
+	sm_uart3_pmux: uart3-pmux {
+		drive-strength = <7>;
+		function = "uart3";
+		groups = "SM_GPIO28", "SM_GPIO29";
+	};
+
+	xspi_pmux: xspi-pmux {
+		drive-strength = <7>;
+		function = "xspi";
+		groups = "SM_GPIO18", "SM_GPIO19", "SM_GPIO20", "SM_GPIO21",
+			 "SM_GPIO22", "SM_GPIO23";
+	};
+
 	vcore_gpio_pmux: vcore-gpio-pmux {
 		function = "gpio";
 		groups = "SM_GPIO5";
 	};
 };
 
+&sm_i3c0 {
+	pinctrl-0 = <&sm_i3c0_pmux>;
+	pinctrl-names = "default";
+
+	status = "okay";
+};
+
+&sm_spi1 {
+	cs-gpios = <&portc 6 GPIO_ACTIVE_LOW>;
+	pinctrl-0 = <&sm_spi1_pmux>, <&sm_spi1_cs3_pmux>;
+	pinctrl-names = "default";
+
+	status = "okay";
+};
+
 &sm_uart0 {
+	status = "okay";
+};
+
+/* M.2 Key E Bluetooth HCI UART, with RTS/CTS */
+&sm_uart1 {
+	pinctrl-0 = <&sm_uart1_pmux>;
+	pinctrl-names = "default";
+	uart-has-rtscts;
+
+	status = "okay";
+};
+
+&sm_uart3 {
+	pinctrl-0 = <&sm_uart3_pmux>;
+	pinctrl-names = "default";
+
 	status = "okay";
 };
 
@@ -284,6 +385,21 @@
 	status = "okay";
 };
 
+&soc_spi3 {
+	cs-gpios = <&portb 8 GPIO_ACTIVE_LOW>;
+	pinctrl-0 = <&soc_spi3_pmux>, <&soc_spi3_cs2_pmux>;
+	pinctrl-names = "default";
+
+	status = "okay";
+};
+
+&soc_uart1 {
+	pinctrl-0 = <&soc_uart1_pmux>;
+	pinctrl-names = "default";
+
+	status = "okay";
+};
+
 &usb0 {
 	dr_mode = "peripheral";
 
@@ -303,4 +419,19 @@
 
 &usb_phy1 {
 	status = "okay";
+};
+
+/* Holds the preboot and TEE images the boot ROM loads */
+&xspi {
+	pinctrl-0 = <&xspi_pmux>;
+	pinctrl-names = "default";
+
+	status = "okay";
+
+	flash@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		spi-rx-bus-width = <4>;
+		spi-tx-bus-width = <4>;
+	};
 };
