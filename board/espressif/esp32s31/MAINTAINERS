@@ -6,3 +6,10 @@ F:	include/configs/esp32s31.h
 F:	configs/espressif_esp32s31_defconfig
 F:	arch/riscv/dts/esp32s31.dts
 F:	arch/riscv/dts/esp32s31.dtsi
+
+Espressif ESP32-S31-Korvo-1 BOARD
+M:	Giulio Benetti <giulio.benetti@benettiengineering.com>
+S:	Maintained
+F:	arch/riscv/dts/esp32s31-korvo-1.dts
+F:	arch/riscv/dts/esp32s31-korvo-1-u-boot.dtsi
+F:	configs/espressif_esp32s31_korvo_1_defconfig
