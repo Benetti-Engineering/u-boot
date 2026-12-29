@@ -5,3 +5,4 @@ F:	board/espressif/esp32s31/
 F:	include/configs/esp32s31.h
 F:	configs/espressif_esp32s31_defconfig
 F:	arch/riscv/dts/esp32s31.dts
+F:	arch/riscv/dts/esp32s31.dtsi
