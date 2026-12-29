@@ -55,9 +55,9 @@
 #define X5_HSIO_GATE			0xa0
 #define X5_LSIO0_GATE			0xa8
 
-/* NoC port idle handshake */
-#define X5_NOC_IDLE_REQ			0x0
-#define X5_NOC_IDLE_STATUS		0x8
+/* NoC port idle handshake, 32 ports per register */
+#define X5_NOC_IDLE_REQ(n)		(0x0 + (n) * 4)
+#define X5_NOC_IDLE_STATUS(n)		(0x8 + (n) * 4)
 #define X5_NOC_TIMEOUT_MS		3
 
 #define X5_NOC_PORT_EMMC		12
@@ -66,6 +66,7 @@
 #define X5_NOC_PORT_SDIO		15
 #define X5_NOC_PORT_USB2		17
 #define X5_NOC_PORT_USB3		18
+#define X5_NOC_PORT_QSPI		(32 + 6)
 
 /* The PLL output, as offset and output, of each value of the generator mux */
 static const struct {
@@ -84,7 +85,7 @@ static const struct {
 struct x5_clk_desc {
 	u16 offset;
 	u8 bit;		/* 0 for a generator, the enable bit + 1 for a gate */
-	u8 noc_port;	/* 0 for none, the request bit + 1 otherwise */
+	u8 noc_port;	/* 0 for none, register * 32 + bit + 1 otherwise */
 	u8 parent;	/* the parent of a gate */
 };
 
@@ -100,6 +101,8 @@ static const struct x5_clk_desc x5_clks[] = {
 	X5_GEN(X5_BT1120_PIXEL_CLK, 0x25),
 	X5_GEN(X5_BT1120_ACLK, 0x28, .noc_port = 27 + 1),
 	X5_GEN(X5_TOP_APB_CLK, 0x05),
+	X5_GEN(X5_HSIO_QSPI_BUS_CLK, 0x33, .noc_port = X5_NOC_PORT_QSPI + 1),
+	X5_GEN(X5_HSIO_QSPI_CORE_CLK, 0x34),
 	X5_GEN(X5_HSIO_ENET_AXI_CLK, 0x35, .noc_port = X5_NOC_PORT_ENET + 1),
 	X5_GEN(X5_HSIO_ENET_RGMII_CLK, 0x36),
 	X5_GEN(X5_HSIO_ENET_PTP_REF_CLK, 0x37),
@@ -328,15 +331,16 @@ static ulong x5_clk_set_rate(struct clk *clk, ulong rate)
  */
 static int x5_clk_noc_set_idle(struct x5_clk_priv *priv, u8 port, bool idle)
 {
-	u32 mask = BIT(port - 1);
+	u32 mask = BIT((port - 1) % 32);
+	u32 reg = (port - 1) / 32;
 	u32 val;
 	int ret;
 
-	ret = regmap_update_bits(priv->noc, X5_NOC_IDLE_REQ, mask, idle ? mask : 0);
+	ret = regmap_update_bits(priv->noc, X5_NOC_IDLE_REQ(reg), mask, idle ? mask : 0);
 	if (ret)
 		return ret;
 
-	return regmap_read_poll_timeout(priv->noc, X5_NOC_IDLE_STATUS, val,
+	return regmap_read_poll_timeout(priv->noc, X5_NOC_IDLE_STATUS(reg), val,
 					!!(val & mask) == idle, 1,
 					X5_NOC_TIMEOUT_MS);
 }
