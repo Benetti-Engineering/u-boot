@@ -413,6 +413,17 @@ config PINCTRL_K210
 	  supported function to any multifunctional IO pin. It can also perform
 	  basic GPIO functions, such as reading the current value of a pin.
 
+config PINCTRL_X5
+	bool "D-Robotics X5 pin controller driver"
+	depends on DM && PINCTRL_GENERIC && ARCH_D_ROBOTICS
+	select PINCONF
+	select REGMAP
+	select SYSCON
+	help
+	  Support the pin multiplexing and configuration of the always-on,
+	  high speed and low speed IO pads of the D-Robotics X5 SoC. The
+	  driver uses the same device tree configuration as Linux.
+
 config PINCTRL_ZYNQMP
 	bool "Xilinx ZynqMP pin control driver"
 	depends on DM && PINCTRL_GENERIC && ARCH_ZYNQMP
