@@ -171,7 +171,7 @@ static int mmc_set_mod_clk(struct sunxi_mmc_priv *priv, unsigned int hz)
 
 	/* The A523 has a second divider, not a shift. */
 	if (IS_ENABLED(CONFIG_MACH_SUN55I_A523) ||
-	    IS_ENABLED(CONFIG_MACH_SUN60I_A733))
+	    IS_ENABLED(CONFIG_SUNXI_GEN_NCAT3))
 		n = (1U << n) - 1;
 
 	writel(CCM_MMC_CTRL_ENABLE| pll | CCM_MMC_CTRL_N(n) |
@@ -671,14 +671,14 @@ static unsigned int get_mclk_offset(int mmc_no)
 
 	if (IS_ENABLED(CONFIG_MACH_SUN9I))
 		offset = 0x410;
-	else if (IS_ENABLED(CONFIG_MACH_SUN60I_A733))
+	else if (IS_ENABLED(CONFIG_SUNXI_GEN_NCAT3))
 		offset = 0xd00;
 	else if (IS_ENABLED(CONFIG_SUN50I_GEN_H6) || IS_ENABLED(CONFIG_SUNXI_GEN_NCAT2))
 		offset = 0x830;
 	else
 		offset = 0x88;
 
-	if (IS_ENABLED(CONFIG_MACH_SUN60I_A733))
+	if (IS_ENABLED(CONFIG_SUNXI_GEN_NCAT3))
 		size = 0x10;
 	else
 		size = 0x4;

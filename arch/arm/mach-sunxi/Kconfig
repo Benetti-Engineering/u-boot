@@ -321,6 +321,13 @@ config SUNXI_GEN_NCAT2
 	  Select this for sunxi SoCs which have D1 like peripherals, clocks
 	  and memory map.
 
+config SUNXI_GEN_NCAT3
+	bool
+	help
+	  Select this for sunxi SoCs which have A733 like clocks and memory
+	  map. This comes on top of SUNXI_GEN_NCAT2, most peripherals are the
+	  same.
+
 config SUNXI_DRAM_DW
 	bool
 	help
@@ -574,6 +581,7 @@ config MACH_SUN60I_A733
 	bool "sun60i (Allwinner A733)"
 	select ARM64
 	select SUNXI_GEN_NCAT2
+	select SUNXI_GEN_NCAT3
 	select SUNXI_A733_PINCTRL
 	select FIT
 	select SPL_LOAD_FIT if SPL

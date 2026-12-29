@@ -36,12 +36,12 @@
 #define CCU_H6_UART_GATE_RESET		0x90c
 #define CCU_H6_I2C_GATE_RESET		0x91c
 
-/* A733 CCU register offsets */
+/* A733 generation (NCAT3) CCU register offsets */
 #define CCU_A733_PLL6_CFG		0x0a0
 #define CCU_A733_APB_UART_CLK_CFG	0x538
 #define CCU_A733_UART_GATE_RESET	0xe00
 
-#ifdef CONFIG_MACH_SUN60I_A733				/* A733 */
+#ifdef CONFIG_SUNXI_GEN_NCAT3				/* A733, T536 */
 
 #define CCU_PLL6_CFG			CCU_A733_PLL6_CFG
 #define CCU_UART_CLK_CFG		CCU_A733_APB_UART_CLK_CFG
