@@ -49,6 +49,16 @@
 		#clock-cells = <0>;
 	};
 
+	/*
+	 * The MPLL, set to 500 MHz and enabled by the SPL: it clocks the PSRAM
+	 * too, so it cannot be changed afterwards.
+	 */
+	mpll: clock-mpll {
+		compatible = "fixed-clock";
+		clock-frequency = <500000000>;
+		#clock-cells = <0>;
+	};
+
 	soc {
 		bootph-all;
 		#address-cells = <1>;
@@ -63,6 +73,30 @@
 			#interrupt-cells = <2>;
 		};
 
+		/*
+		 * SD/MMC host. Its data goes through the FIFO rather than the
+		 * internal DMA: the latter needs cache maintenance on the PSRAM
+		 * buffers, which is not validated in U-Boot.
+		 */
+		sdmmc: mmc@20342000 {
+			compatible = "esp,esp32s31-dw-mshc";
+			reg = <0x20342000 0x1000>;
+			clocks = <&mpll>;
+			clock-names = "func_clk_src";
+			clock-frequency = <50000000>;
+			esp,clkrst = <&sysctl>;
+			esp,cnnt-sys = <&cnnt_sys>;
+			fifo-depth = <512>;
+			fifo-mode;
+			status = "disabled";
+		};
+
+		/* CNNT_SYS: controls of the connectivity peripherals */
+		cnnt_sys: syscon@20359000 {
+			compatible = "esp,esp32s31-cnnt-sys", "syscon";
+			reg = <0x20359000 0x100>;
+		};
+
 		uart0: serial@2038A000 {
 			bootph-all;
 			compatible = "esp,uart0";
@@ -70,6 +104,23 @@
 			reg-io-width = <4>;
 			reg-shift = <2>;
 			clocks = <&xtal_40m>;
+		};
+
+		/* IO MUX, GPIO matrix and the pads of the connectivity peripherals */
+		pinctrl: pinctrl@20582000 {
+			compatible = "esp,esp32s31-pinctrl";
+			reg = <0x20582000 0x100>,
+			      <0x20583000 0xe00>,
+			      <0x20588000 0x400>;
+			reg-names = "iomux", "matrix", "cnnt";
+
+			espfunc: espfunc {};
+		};
+
+		/* HP_SYS_CLKRST: clocks and resets of the HP peripherals */
+		sysctl: syscon@20587000 {
+			compatible = "esp,esp32s31-clkrst", "syscon";
+			reg = <0x20587000 0x400>;
 		};
 	};
 
