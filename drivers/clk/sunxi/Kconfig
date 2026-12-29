@@ -143,6 +143,13 @@ config CLK_SUN55I_A523_R
 	  This enables common clock driver support for the PRCM
 	  in Allwinner A523/T527 SoCs.
 
+config CLK_SUN55I_T536
+	bool "Clock driver for Allwinner T536"
+	default MACH_SUN55I_T536
+	help
+	  This enables common clock driver support for platforms based
+	  on Allwinner T536 SoC.
+
 config CLK_SUN60I_A733
 	bool "Clock driver for Allwinner A733"
 	default MACH_SUN60I_A733
