@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/*
+ * Copyright (C) 2026 Giulio Benetti <giulio.benetti@benettiengineering.com>
+ */
+
+#include "sunxi-u-boot.dtsi"
+
+/ {
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/* TF-A and OP-TEE of the Allwinner SDK */
+		bl31@48000000 {
+			reg = <0x0 0x48000000 0x0 0x400000>;
+			no-map;
+		};
+
+		optee@48600000 {
+			reg = <0x0 0x48600000 0x0 0x100000>;
+			no-map;
+		};
+	};
+
+	soc {
+		mmc0: mmc@4020000 {
+			compatible = "allwinner,sun20i-d1-mmc";
+			reg = <0x04020000 0x1000>;
+			interrupts = <GIC_SPI 40 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&ccu CLK_BUS_MMC0>, <&ccu CLK_MMC0>;
+			clock-names = "ahb", "mmc";
+			resets = <&ccu RST_BUS_SMHC0>;
+			reset-names = "ahb";
+			pinctrl-names = "default";
+			pinctrl-0 = <&mmc0_pins>;
+			bus-width = <4>;
+			broken-cd;
+			#address-cells = <1>;
+			#size-cells = <0>;
+		};
+
+		mmc2: mmc@4022000 {
+			compatible = "allwinner,sun20i-d1-mmc";
+			reg = <0x04022000 0x1000>;
+			interrupts = <GIC_SPI 42 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&ccu CLK_BUS_MMC2>, <&ccu CLK_MMC2>;
+			clock-names = "ahb", "mmc";
+			resets = <&ccu RST_BUS_SMHC2>;
+			reset-names = "ahb";
+			pinctrl-names = "default";
+			pinctrl-0 = <&mmc2_pins>;
+			bus-width = <8>;
+			non-removable;
+			#address-cells = <1>;
+			#size-cells = <0>;
+		};
+	};
+};
+
+&pio {
+	mmc0_pins: mmc0-pins {
+		pins = "PF0", "PF1", "PF2", "PF3", "PF4", "PF5";
+		function = "mmc0";
+		allwinner,pinmux = <2>;
+		drive-strength = <30>;
+		bias-pull-up;
+	};
+
+	mmc2_pins: mmc2-pins {
+		pins = "PC0", "PC1", "PC5", "PC6", "PC8", "PC9",
+		       "PC10", "PC11", "PC13", "PC14", "PC15", "PC16";
+		function = "mmc2";
+		allwinner,pinmux = <3>;
+		drive-strength = <30>;
+		bias-pull-up;
+	};
+};

@@ -366,6 +366,12 @@ M:	Chen-Yu Tsai <wens@csie.org>
 S:	Maintained
 F:	configs/libretech_all_h5_cc_h5_defconfig
 
+MYIR MYD-LT536 BOARD
+M:	Giulio Benetti <giulio.benetti@benettiengineering.com>
+S:	Maintained
+F:	arch/arm/dts/sun55i-t536-myir-my*
+F:	configs/myir_myd_lt536_defconfig
+
 NANOPI DUO2 BOARD
 M:	Chuanhong Guo <gch981213@gmail.com>
 S:	Maintained
