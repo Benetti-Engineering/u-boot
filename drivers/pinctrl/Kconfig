@@ -202,6 +202,14 @@ config PINCTRL_AT91PIO4
 	  This option is to enable the AT91 pinctrl driver for AT91 PIO4
 	  controller which is available on SAMA5D2 SoC.
 
+config PINCTRL_ESP32S31
+	bool "Espressif ESP32-S31 pin control driver"
+	depends on DM && PINCTRL_FULL && ARCH_ESPRESSIF
+	help
+	  Support the pads of the Espressif ESP32-S31 which have a dedicated
+	  path to a peripheral, currently the ones of SD/MMC slot 0. The driver
+	  takes the same pinmux cells as the Linux one.
+
 config PINCTRL_INTEL
 	bool "Standard Intel pin-control and pin-mux driver"
 	help
