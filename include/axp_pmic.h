@@ -42,6 +42,7 @@ enum {
 	AXP809_ID,
 	AXP813_ID,
 	AXP318_ID,
+	AXP15060_ID,
 };
 
 int axp_set_dcdc1(unsigned int mvolt);

@@ -86,6 +86,7 @@ static int axp_pmic_bind(struct udevice *dev)
 
 static const struct udevice_id axp_pmic_ids[] = {
 	{ .compatible = "x-powers,axp152", .data = AXP152_ID },
+	{ .compatible = "x-powers,axp15060", .data = AXP15060_ID },
 	{ .compatible = "x-powers,axp202", .data = AXP202_ID },
 	{ .compatible = "x-powers,axp209", .data = AXP209_ID },
 	{ .compatible = "x-powers,axp221", .data = AXP221_ID },
