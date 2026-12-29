@@ -74,7 +74,8 @@ static int mmc_set_mod_clk(struct sunxi_mmc_priv *priv, unsigned int hz)
 	if (IS_ENABLED(CONFIG_MACH_SUN8I_A83T) && priv->mmc_no != 2)
 		new_mode = false;
 
-	if (hz <= 24000000) {
+	/* The PLL parents of the T536 MMC clocks are not verified yet. */
+	if (hz <= 24000000 || IS_ENABLED(CONFIG_MACH_SUN55I_T536)) {
 		pll = CCM_MMC_CTRL_OSCM24;
 		pll_hz = 24000000;
 	} else {

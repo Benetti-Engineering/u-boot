@@ -108,6 +108,8 @@ int print_cpuinfo(void)
 	puts("CPU:   Allwinner A133 (SUN50I)\n");
 #elif defined CONFIG_MACH_SUN55I_A523
 	puts("CPU:   Allwinner A523 (SUN55I)\n");
+#elif defined CONFIG_MACH_SUN55I_T536
+	puts("CPU:   Allwinner T536 (SUN55I)\n");
 #elif defined CONFIG_MACH_SUN60I_A733
 	puts("CPU:   Allwinner A733 (SUN60I)\n");
 #else
