@@ -245,6 +245,18 @@ config MMC_DW_CORTINA
 	  Synopsys DesignWare Memory Card Interface driver. Select this option
 	  for platforms based on Cortina CAxxxx Soc's.
 
+config MMC_DW_ESP32S31
+	bool "Espressif ESP32-S31 extensions for Synopsys DW Memory Card Interface"
+	depends on ARCH_ESPRESSIF
+	depends on MMC_DW
+	depends on DM_MMC
+	depends on BLK
+	depends on CLK
+	help
+	  This selects support for the Espressif ESP32-S31 specific extensions
+	  to the Synopsys DesignWare Memory Card Interface driver: the function
+	  clock, the bus clock gate and the reset of the controller.
+
 config MMC_DW_EXYNOS
 	bool "Exynos specific extensions for Synopsys DW Memory Card Interface"
 	depends on ARCH_EXYNOS

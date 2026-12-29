@@ -15,3 +15,4 @@ F:	arch/riscv/dts/esp32s31-korvo-1-u-boot.dtsi
 F:	configs/espressif_esp32s31_korvo_1_defconfig
 F:	include/dt-bindings/pinctrl/esp32s31-iomux.h
 F:	drivers/pinctrl/pinctrl-esp32s31.c
+F:	drivers/mmc/esp32s31_dw_mmc.c
