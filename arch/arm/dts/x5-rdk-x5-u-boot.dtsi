@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 /*
- * U-Boot has no reset and pinctrl drivers for the X5, and only a minimal clock
- * driver: most pads and clocks retain their firmware settings.
+ * U-Boot has no reset driver for the X5, and only a minimal clock driver: most
+ * clocks retain their firmware settings.
  */
 
 / {
@@ -27,35 +27,6 @@
 &dsp_crm {
 	/delete-property/ assigned-clocks;
 	/delete-property/ assigned-clock-parents;
-};
-
-&aon_pinctrl {
-	compatible = "pinctrl-single";
-	#pinctrl-cells = <2>;
-	pinctrl-single,register-width = <32>;
-	pinctrl-single,bit-per-mux;
-	pinctrl-single,function-mask = <1>;
-};
-
-&i2c7_cfg {
-	/* Pull up SCL/SDA and route the transmitter reset and IRQ to GPIO. */
-	pinctrl-single,bits = <0x1c 0x6464 0x7e7e>,
-			      <0x34 0 0xf>,
-			      <0x38 0x140 0x3c0>;
-};
-
-&lsio_pinctrl {
-	compatible = "pinctrl-single";
-	#pinctrl-cells = <2>;
-	pinctrl-single,register-width = <32>;
-	pinctrl-single,bit-per-mux;
-	pinctrl-single,function-mask = <1>;
-};
-
-&i2c0_cfg {
-	/* 3.3 V, pull-up and drive code 2 on both pads, then select ALT0. */
-	pinctrl-single,bits = <0x10 0x00004444 0x80007e7e>,
-			      <0x80 0x00000000 0x000f0000>;
 };
 
 &sd {

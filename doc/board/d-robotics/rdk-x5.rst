@@ -20,6 +20,11 @@ The BT.1120 controller reads packed YUV from memory and supplies the
 SiI9022 on I2C7. The mode is fixed, without EDID or audio. Input stays
 on serial. DMA stops at handoff and Linux sets up the display again.
 
+The SPI NAND is available through the ``mtd`` command. Its first 8.5 MiB hold
+the vendor firmware, in a read-only partition named ``firmware``. Never erase or
+write this area, including through the whole ``spi-nand0`` device, which has no
+such protection: the board cannot start without this firmware.
+
 The MAC address is random, as the board has no storage for one that U-Boot
 reads.
 
