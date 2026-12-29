@@ -122,6 +122,7 @@ struct dw_spi_plat {
 
 struct dw_spi_priv {
 	struct clk clk;
+	struct clk pclk;		/* Optional register interface clock */
 	struct reset_ctl_bulk resets;
 	struct gpio_desc cs_gpio;	/* External chip-select gpio */
 
@@ -322,6 +323,28 @@ err_rate:
 	return -EINVAL;
 }
 
+/* The registers are not accessible without the interface clock, if there is one */
+static int dw_spi_enable_pclk(struct udevice *bus)
+{
+	struct dw_spi_priv *priv = dev_get_priv(bus);
+	int ret;
+
+	ret = clk_get_by_name_optional(bus, "pclk", &priv->pclk);
+	if (ret == -ENOSYS)
+		return 0;
+	if (ret)
+		return ret;
+
+	if (!clk_valid(&priv->pclk))
+		return 0;
+
+	ret = clk_enable(&priv->pclk);
+	if (ret && ret != -ENOSYS && ret != -ENOTSUPP)
+		return ret;
+
+	return 0;
+}
+
 static int dw_spi_reset(struct udevice *bus)
 {
 	int ret;
@@ -366,6 +389,10 @@ static int dw_spi_probe(struct udevice *bus)
 	priv->freq = plat->frequency;
 
 	ret = dw_spi_get_clk(bus, &priv->bus_clk_rate);
+	if (ret)
+		return ret;
+
+	ret = dw_spi_enable_pclk(bus);
 	if (ret)
 		return ret;
 
@@ -750,6 +777,12 @@ static int dw_spi_remove(struct udevice *bus)
 		return ret;
 
 #if CONFIG_IS_ENABLED(CLK)
+	if (clk_valid(&priv->pclk)) {
+		ret = clk_disable(&priv->pclk);
+		if (ret && ret != -ENOSYS && ret != -ENOTSUPP)
+			return ret;
+	}
+
 	ret = clk_disable(&priv->clk);
 	if (ret)
 		return ret;
